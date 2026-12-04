@@ -279,6 +279,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             <div id="set-puter-box" class="space-y-2 hidden">
                 <label class="block">Model trả lời<input id="set-puterModel" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
                 <label class="block">Model kiểm tra chéo (để khác model trả lời)<input id="set-puterChecker" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
+                <label class="block">Model xem ảnh<input id="set-puterVision" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
             </div>
             <div id="set-multi-box" class="space-y-2 hidden">
                 <p class="text-xs text-slate-500">Thêm từ 2 model trở lên (nên khác nhà cung cấp). Gán vai: <b>Giải đáp</b> trả lời, <b>Kiểm tra</b> soát lỗi, <b>Cả hai</b> làm cả hai. Câu đơn giản chỉ gọi 1 model để tiết kiệm token; model lỗi/hết lượt sẽ tự chuyển sang model khác cùng vai.</p>
@@ -500,7 +501,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         const CONTACT_EMAIL = '';  // email liên hệ hiển thị trong mục Điều khoản & quyền riêng tư
         const GW_READY = !/YOUR[-_]/.test(GATEWAY_URL + GOOGLE_CLIENT_ID);
         let auth = LS.get('omni_auth', null);
-        let settings = { providers: [], puterModel: 'openai/gpt-5.4-nano', puterChecker: 'google/gemini-2.5-flash', mode: GW_READY ? 'gateway' : 'puter', baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-4o-mini', backendUrl: API_BASE_URL };
+        let settings = { providers: [], puterModel: 'openai/gpt-5.4-nano', puterChecker: 'google/gemini-2.5-flash', puterVision: 'google/gemini-2.5-flash', mode: GW_READY ? 'gateway' : 'puter', baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-4o-mini', backendUrl: API_BASE_URL };
         const INTERVALS = [1, 3, 7];
         const CARD_HINT = '\n\nHãy trả lời ngắn gọn, rồi kèm MỘT khối ```json đúng định dạng: {"type":"quiz","items":[{"q":"","options":["","","",""],"answer":0,"explain":""}]} — hoặc nếu là flashcard: {"type":"flashcard","items":[{"front":"","back":""}]}';
         const DEMO = {
@@ -580,7 +581,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         }
 
         // ===== Cài đặt AI =====
-        const SET_KEYS = ['puterModel', 'puterChecker', 'mode', 'baseUrl', 'apiKey', 'model', 'backendUrl'];
+        const SET_KEYS = ['puterModel', 'puterChecker', 'puterVision', 'mode', 'baseUrl', 'apiKey', 'model', 'backendUrl'];
         const PRESETS = {
             'Google Gemini': { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash', keyUrl: 'https://aistudio.google.com/apikey' },
             'Groq': { baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile', keyUrl: 'https://console.groq.com/keys' },
@@ -924,12 +925,15 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             const hist = s.messages.slice(-7, -1).map(histMsg);
             const msgs = [{ role: 'system', content: sys }, ...hist, { role: 'user', content: prompt + (doc ? `\n\n[Tài liệu: ${file.name}]\n` + doc : '') }];
             const out = x => { const c = x && x.message ? x.message.content : x; return typeof c === 'string' ? c : Array.isArray(c) ? (c[0] && c[0].text) || '' : (x && x.text) || String(x); };
-            const run = async (messages, model, img) => { const r = img ? await puter.ai.chat((text || 'Hãy mô tả và giải bài tập trong ảnh này.') + (appState.useRAG ? '\n(Không bịa đặt; nếu không chắc hãy nói rõ.)' : ''), img, { model, stream: true }) : await puter.ai.chat(messages, { model, stream: true }); let t = ''; for await (const part of r) { if (part && part.text) { t += part.text; hooks.delta(t); } } return t; };
+            const ctx = hist.slice(-4).map(h => (h.role === 'user' ? 'Người dùng: ' : 'Trợ lý: ') + h.content.slice(0, 400)).join('\n');
+            const imgPrompt = (ctx ? 'Hội thoại trước đó:\n' + ctx + '\n\n' : '') + 'Câu hỏi hiện tại: ' + (text || 'Hãy mô tả ảnh này; nếu có chữ hoặc bài tập trong ảnh thì đọc và giải giúp mình.') + '\n(Hãy trả lời dựa trên những gì thực sự nhìn thấy trong ảnh. Nếu câu hỏi ngắn hoặc mơ hồ, hãy hiểu nó theo nội dung ảnh thay vì đoán sang bối cảnh khác. Mô tả khách quan, trung lập; không suy diễn sang bạo lực, chiến tranh hay nội dung nhạy cảm nếu ảnh không cho thấy rõ. Nếu không chắc, hãy nói là không chắc.)';
+            const run = async (messages, model, img) => { const r = img ? await puter.ai.chat(imgPrompt, img, { model, stream: true }) : await puter.ai.chat(messages, { model, stream: true }); let t = ''; for await (const part of r) { if (part && part.text) { t += part.text; hooks.delta(t); } } return t; };
             const M = settings.puterModel, C = settings.puterChecker, trace = [`${M} giải đáp`];
             try {
-                let answer;
-                try { answer = await run(msgs, M, imgUrl); }
-                catch (e) { if (!imgUrl || !C || C === M) throw e; trace.push(`${M} không đọc được ảnh`); answer = await run(msgs, C, imgUrl); trace[trace.length - 1] += ` → ${C} đọc ảnh`; }
+                let answer; const first = imgUrl ? (settings.puterVision || M) : M;
+                if (imgUrl) trace[0] = `${first} xem ảnh`;
+                try { answer = await run(msgs, first, imgUrl); }
+                catch (e) { const alt = first === M ? C : M; if (!imgUrl || !alt || alt === first) throw e; trace.push(`${first} không đọc được ảnh → ${alt} thử lại`); answer = await run(msgs, alt, imgUrl); }
                 const complex = !!doc || text.length > 200 || /code|lỗi|tính|giải|chứng minh|bài tập|trắc nghiệm|quiz|flashcard|so sánh|tại sao|\d\s*[+\-*/^=]\s*\d/i.test(text);
                 if (complex && !imgUrl && C && C !== M) {
                     hooks.status('Đang kiểm tra chéo…');
