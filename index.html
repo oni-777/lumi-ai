@@ -170,7 +170,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
                 </button>
             </div>
             <div class="text-center text-xs text-slate-400 mt-2">
-                Lumi AI có thể mắc sai sót — hãy đối chiếu với giáo trình, nhất là kiến thức quan trọng. · <a href="#" id="terms-link" class="underline hover:text-emerald-500">Điều khoản &amp; quyền riêng tư</a>
+                Lumi AI có thể mắc sai sót — hãy đối chiếu với giáo trình, nhất là kiến thức quan trọng. · <a href="#" id="terms-link" class="underline hover:text-emerald-500">Điều khoản &amp; quyền riêng tư</a><span id="donate-wrap" class="hidden"> · <a href="#" id="donate-link" class="underline hover:text-emerald-500">☕ Ủng hộ dự án</a></span>
             </div>
         </div>
     </main>
@@ -243,6 +243,16 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         </div>
     </div>
 
+    <div id="donate-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl p-5 shadow-2xl text-sm space-y-3 text-center">
+            <div class="font-bold text-base">☕ Ủng hộ Lumi AI</div>
+            <p>Lumi AI là dự án cá nhân do một người làm và duy trì. Trang hoàn toàn miễn phí. Nếu thấy hữu ích và muốn góp một chút cho chi phí duy trì và phát triển, bạn có thể ủng hộ. Việc này hoàn toàn tự nguyện.</p>
+            <img id="donate-qr" alt="Mã QR ủng hộ" class="mx-auto w-48 h-48 object-contain rounded-lg bg-white">
+            <a id="donate-go" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 text-white">Mở trang ủng hộ</a>
+            <div><button id="donate-close" class="text-xs text-slate-500 underline">Đóng</button></div>
+        </div>
+    </div>
+
     <div id="settings-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
         <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl p-5 shadow-2xl space-y-3 text-sm">
             <div class="font-bold text-base">⚙️ Cài đặt</div>
@@ -298,6 +308,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
                     <li>Dịch vụ được cung cấp "nguyên trạng", có thể gián đoạn hoặc thay đổi mà không báo trước. Trong phạm vi pháp luật cho phép, chủ trang web không chịu trách nhiệm về quyết định dựa trên câu trả lời của AI.</li>
                     <li>Bạn không dùng dịch vụ vào mục đích trái pháp luật, lạm dụng hệ thống hoặc gây hại cho người khác. Biệt danh trên bảng xếp hạng không được xúc phạm; biệt danh vi phạm có thể bị xóa.</li>
                     <li>Nếu bạn chưa đủ 18 tuổi, hãy dùng dịch vụ khi có sự đồng ý của phụ huynh hoặc người giám hộ.</li>
+                    <li>Việc ủng hộ dự án là hoàn toàn tự nguyện và không đổi lấy quyền lợi hay tính năng nào.</li>
                 </ul>
                 <p class="text-slate-500">Liên hệ: <span id="contact-line"></span></p>
             </div>
@@ -484,6 +495,8 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         // === CẤU HÌNH CHO CHỦ TRANG WEB: điền 2 giá trị này sau khi triển khai thư mục gateway/ ===
         const GATEWAY_URL = 'https://YOUR-GATEWAY.example.com';
         const GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+        const DONATE_URL = '';  // link ủng hộ (Ko-fi, Buy Me a Coffee, PayPal.me...), bắt đầu bằng https://. Để trống nếu chưa có
+        const DONATE_QR = '';   // đường dẫn ảnh mã QR ủng hộ, ví dụ 'donate-qr.png' (để cùng thư mục với index.html). Để trống nếu không dùng
         const CONTACT_EMAIL = '';  // email liên hệ hiển thị trong mục Điều khoản & quyền riêng tư
         const GW_READY = !/YOUR[-_]/.test(GATEWAY_URL + GOOGLE_CLIENT_ID);
         let auth = LS.get('omni_auth', null);
@@ -774,7 +787,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             }
             if (!settings.apiKey) throw new Error('Chưa nhập API key — mở ⚙️ Cài đặt.');
             const sys = 'Bạn là Lumi AI, trợ lý học tập. Trả lời bằng tiếng Việt, dùng Markdown, không bịa đặt.' + (appState.useRAG ? ' Chỉ dựa vào tài liệu người dùng cung cấp khi có; nếu tài liệu không có thông tin thì nói rõ là không tìm thấy.' : '');
-            const msgs = [{ role: 'system', content: sys }, ...s.messages.slice(-20).map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.text }))];
+            const msgs = [{ role: 'system', content: sys }, ...s.messages.slice(-20).map(histMsg)];
             let content = prompt;
             if (file) {
                 if (!isTextFile(file)) throw new Error('Chế độ API trực tiếp chỉ đọc được file văn bản/code (txt, md, csv, py, ino...). Với PDF/Word hãy dùng chế độ Backend.');
@@ -813,7 +826,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             const trace = []; let tokens = 0;
             const complex = !!file || text.length > 200 || /code|lỗi|tính|giải|chứng minh|bài tập|trắc nghiệm|quiz|flashcard|so sánh|tại sao|\d\s*[+\-*/^=]\s*\d/i.test(text);
             const sys = { role: 'system', content: 'Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ. Viết công thức toán bằng LaTeX, đặt trong \\( ... \\) hoặc \\[ ... \\].' + (doc ? ' Chỉ dựa vào tài liệu đính kèm.' : '') + (appState.useRAG ? ' Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc.' : '') };
-            const hist = s.messages.slice(-7, -1).map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: (m.text || '').slice(0, 1500) }));
+            const hist = s.messages.slice(-7, -1).map(histMsg);
             const msgs = [sys, ...hist, { role: 'user', content: prompt + (doc ? `\n\n[Tài liệu: ${file.name}]\n` + doc.slice(0, 12000) : '') }];
             const a = await tryRole('solver', msgs, 1500, trace);
             if (!a) throw new Error('Không có model "Giải đáp" nào hoạt động (kiểm tra key/model). ' + trace.join('; '));
@@ -903,11 +916,12 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             if (location.protocol === 'file:') throw new Error('Chế độ Puter cần chạy trang qua địa chỉ web, không mở trực tiếp file. Hãy chạy máy chủ cục bộ (python3 -m http.server 8000 rồi mở http://localhost:8000/webhoctap.html) hoặc đưa lên GitHub Pages.');
             if (!window.puter) throw new Error('Không tải được Puter.js — kiểm tra kết nối mạng hoặc trình chặn quảng cáo.');
             if (!(await askPuterConsent())) throw new Error('Bạn đã chọn để sau. Chế độ miễn phí cần đăng nhập Puter để dùng AI.');
-            let imgUrl = ''; if (image) imgUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(image); });
+            let imgUrl = ''; if (image) { imgUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(image); }); appState.lastImg = { sid: appState.currentSessionId, url: imgUrl, left: 3 }; }
+            else if (!file && appState.lastImg && appState.lastImg.sid === appState.currentSessionId && appState.lastImg.left-- > 0) { imgUrl = appState.lastImg.url; }
             let doc = '';
             if (file) doc = (await readDoc(file)).slice(0, 12000);
             const sys = 'Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ. Viết công thức toán bằng LaTeX, đặt trong \\( ... \\) hoặc \\[ ... \\].' + (doc ? ' Chỉ dựa vào tài liệu đính kèm.' : '') + (appState.useRAG ? ' Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc.' : '');
-            const hist = s.messages.slice(-7, -1).map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: (m.text || '').slice(0, 1500) }));
+            const hist = s.messages.slice(-7, -1).map(histMsg);
             const msgs = [{ role: 'system', content: sys }, ...hist, { role: 'user', content: prompt + (doc ? `\n\n[Tài liệu: ${file.name}]\n` + doc : '') }];
             const out = x => { const c = x && x.message ? x.message.content : x; return typeof c === 'string' ? c : Array.isArray(c) ? (c[0] && c[0].text) || '' : (x && x.text) || String(x); };
             const run = async (messages, model, img) => { const r = img ? await puter.ai.chat((text || 'Hãy mô tả và giải bài tập trong ảnh này.') + (appState.useRAG ? '\n(Không bịa đặt; nếu không chắc hãy nói rõ.)' : ''), img, { model, stream: true }) : await puter.ai.chat(messages, { model, stream: true }); let t = ''; for await (const part of r) { if (part && part.text) { t += part.text; hooks.delta(t); } } return t; };
@@ -1028,7 +1042,16 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             document.querySelectorAll('#settings-modal [data-tab]').forEach(b => b.onclick = () => showSettingsTab(b.dataset.tab));
             document.getElementById('contact-line').textContent = CONTACT_EMAIL || '[chủ trang chưa cập nhật email liên hệ]';
             const openTerms = e => { if (e) e.preventDefault(); settingsTab = 'privacy'; openSettings(); };
-            document.getElementById('terms-link').onclick = openTerms; document.getElementById('pc-terms').onclick = openTerms;
+            document.getElementById('terms-link').onclick = openTerms;
+            const okUrl = /^https:\/\//.test(DONATE_URL);
+            if (okUrl || DONATE_QR) {
+                document.getElementById('donate-wrap').classList.remove('hidden');
+                const dm = document.getElementById('donate-modal'), closeD = () => { dm.classList.add('hidden'); dm.classList.remove('flex'); };
+                document.getElementById('donate-link').onclick = e => { e.preventDefault(); dm.classList.remove('hidden'); dm.classList.add('flex'); };
+                document.getElementById('donate-close').onclick = closeD; dm.onclick = e => { if (e.target === dm) closeD(); };
+                const go = document.getElementById('donate-go'); if (okUrl) go.href = DONATE_URL; else go.remove();
+                const qr = document.getElementById('donate-qr'); if (DONATE_QR) qr.src = DONATE_QR; else qr.remove();
+            } document.getElementById('pc-terms').onclick = openTerms;
             document.getElementById('local-wipe').onclick = () => {
                 if (!confirm('Xóa toàn bộ dữ liệu Lumi AI đã lưu trên thiết bị này (lịch sử chat, mục tiêu, lịch ôn, hình nền, cài đặt)?')) return;
                 Object.keys(localStorage).filter(k => k.startsWith('omni_')).forEach(k => localStorage.removeItem(k)); location.reload();
@@ -1112,6 +1135,8 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 3000); }, 700);
         }
 
+        const histMsg = m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: (m.text || (m.hasImage ? '[Đã gửi một ảnh]' : m.fileName ? `[Đã gửi tệp: ${m.fileName}]` : '(trống)')).slice(0, 1500) });
+
         function createLive() {
             const chat = document.getElementById('chat-container'), row = document.createElement('div');
             row.className = 'flex justify-start mb-4';
@@ -1151,7 +1176,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             if (image) throw new Error('Gửi ảnh chưa được hỗ trợ ở chế độ mặc định.');
             let doc = '';
             if (file) doc = await readDoc(file);
-            const history = s.messages.slice(-7, -1).map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.text || '' }));
+            const history = s.messages.slice(-7, -1).map(histMsg);
             const res = await fetch(GATEWAY_URL.replace(/\/$/, '') + '/v1/chat/stream', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token }, body: JSON.stringify({ prompt, history, doc, doc_name: file ? file.name : '', strict: appState.useRAG }) });
             if (res.status === 401) { auth = null; LS.set('omni_auth', null); renderAuth(); updateModeLabel(); throw new Error('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.'); }
             if (!res.ok) { let d = ''; try { d = (await res.json()).detail; } catch (e) {} throw new Error(d || 'Máy chủ lỗi ' + res.status); }

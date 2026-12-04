@@ -113,7 +113,7 @@ async def pipeline(b: ChatIn, email: str):
     if key in cache:
         yield {"t": "delta", "v": cache[key]}
         yield {"t": "done", "trace": "♻️ Kết quả có sẵn (không tốn lượt)", "remaining": remaining(email)}; return
-    hist = [{"role": "assistant" if h.get("role") == "assistant" else "user", "content": str(h.get("content", ""))[:1500]} for h in b.history[-6:]]
+    hist = [{"role": "assistant" if h.get("role") == "assistant" else "user", "content": (str(h.get("content", "")) or "(trống)")[:1500]} for h in b.history[-6:]]
     sys = {"role": "system", "content": "Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ. Viết công thức toán bằng LaTeX, đặt trong \\( ... \\) hoặc \\[ ... \\]." + (" Chỉ dựa vào tài liệu đính kèm." if doc else "") + (" Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc." if b.strict else "")}
     msgs = [sys, *hist, {"role": "user", "content": prompt + (f"\n\n[Tài liệu: {b.doc_name}]\n{doc}" if doc else "")}]
     trace, tokens, p, answer = [], 0, None, ""
