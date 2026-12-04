@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+httpx
+pyjwt
+google-auth
+requests
+python-dotenv
