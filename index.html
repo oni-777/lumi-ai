@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumi AI - Trợ lý Học tập Thông minh Toàn diện</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        indigoDark: '#0f172a',
+                        neonMint: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.2);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0,0,0,0.4);
+        }
+    </style>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+.md p{margin:.4rem 0}.md ul{list-style:disc;margin-left:1.25rem}.md ol{list-style:decimal;margin-left:1.25rem}
+.md h1,.md h2,.md h3{font-weight:700;margin:.6rem 0 .3rem}.md h1{font-size:1.2rem}.md h2{font-size:1.1rem}
+.md pre{position:relative;background:#0d1117;color:#e6edf3;padding:.75rem;border-radius:.75rem;overflow-x:auto;margin:.5rem 0;font-size:.8rem}
+.md code:not(pre code){background:rgba(100,116,139,.2);padding:.1rem .3rem;border-radius:.3rem;font-size:.85em}
+.md pre code{background:none;padding:0}.md table{border-collapse:collapse;margin:.5rem 0}
+.md th,.md td{border:1px solid rgba(100,116,139,.4);padding:.25rem .5rem}.md a{color:#10b981;text-decoration:underline}
+.copy-btn{position:absolute;top:.4rem;right:.4rem;font-size:.7rem;background:#334155;color:#fff;padding:.1rem .5rem;border-radius:.4rem}
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>if (location.protocol !== 'file:') document.write('<script src="https://js.puter.com/v2/"><\/script>');</script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 font-sans text-slate-800 dark:text-slate-100 h-screen flex overflow-hidden transition-colors duration-200">
+
+    <!-- SIDEBAR: Lịch sử Chat & Công cụ học tập (Cột 1) -->
+    <aside id="sidebar" class="hidden md:flex fixed md:static inset-y-0 left-0 w-72 bg-slate-900 text-slate-300 flex flex-col justify-between border-r border-slate-800 shadow-xl z-20">
+        <div>
+            <!-- Header Sidebar -->
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="bg-emerald-500 text-slate-900 p-2 rounded-lg font-bold">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <span class="font-bold text-lg text-white">Lumi AI</span>
+                </div>
+                <button id="theme-toggle-btn" class="text-slate-400 hover:text-white p-2 rounded-lg transition" title="Chuyển đổi giao diện Sáng/Tối">
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+                </button>
+            </div>
+
+            <!-- Nút tạo chat mới -->
+            <div class="p-4">
+                <button id="new-chat-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-emerald-900/20">
+                    <i class="fa-solid fa-plus"></i> Đoạn chat mới
+                </button>
+            </div>
+
+            <!-- Danh sách lịch sử chat -->
+            <div class="px-4 py-2">
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Lịch sử học tập</div>
+                <div id="chat-history-list" class="space-y-1 overflow-y-auto max-h-60 pr-1"></div>
+            </div>
+        </div>
+
+
+        <!-- Footer Sidebar: Bộ lọc RAG & Thời gian học -->
+        <div class="p-4 border-t border-slate-800 bg-slate-950/50">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs text-slate-400 flex items-center gap-1">
+                    <i class="fa-solid fa-shield-halved text-emerald-400"></i> Chế độ chặt chẽ (chống bịa đặt)
+                </span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="rag-filter-toggle" class="sr-only peer" checked>
+                    <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                </label>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800/80">
+                <span>⏱️ Thời gian học:</span>
+                <span id="study-timer" class="font-mono text-emerald-400 font-bold">00:00:00</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CHAT AREA (Cột 2) -->
+    <main class="flex-1 flex flex-col bg-slate-50 dark:bg-slate-900 relative">
+        <!-- Chat Header -->
+        <header class="h-16 border-b border-slate-200 dark:border-slate-800 px-3 md:px-6 flex items-center justify-between bg-white/50 dark:bg-slate-900/50 backdrop-blur">
+            <button id="menu-btn" class="md:hidden text-slate-500 p-2 mr-1" title="Menu"><i class="fa-solid fa-bars"></i></button>
+            <div class="flex items-center gap-3">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="realtime-status" class="text-sm font-medium text-slate-600 dark:text-slate-300">AI Trợ lý sẵn sàng hỗ trợ 24/7</span>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+                <span class="px-3 py-1 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-full font-medium text-xs border border-emerald-200 dark:border-emerald-800">
+                    <i class="fa-solid fa-bolt mr-1"></i> Lumi v2.0
+                </span>
+                <button id="tools-btn" class="xl:hidden text-slate-500 hover:text-emerald-500 p-2" title="Công cụ học tập">🍅</button>
+                <div id="auth-box" class="flex items-center gap-2 text-xs"></div>
+                <button id="settings-btn" class="text-slate-500 hover:text-emerald-500 p-2 rounded-lg" title="Cài đặt AI"><i class="fa-solid fa-gear"></i></button>
+            </div>
+        </header>
+
+        <!-- Container danh sách tin nhắn -->
+        <div id="chat-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+        </div>
+
+        <!-- Vùng hiển thị xem trước File/Ảnh đính kèm -->
+        <div id="preview-container" class="px-6 flex flex-wrap gap-2 empty:hidden"></div>
+
+        <!-- Khung nhập liệu & Tương tác -->
+        <div class="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+            <div class="max-w-4xl mx-auto flex items-end gap-2 bg-slate-100 dark:bg-slate-800/80 p-2 rounded-2xl border border-slate-200 dark:border-slate-700 focus-within:border-emerald-500 transition">
+                
+                <!-- Nút đính kèm File -->
+                <label class="p-2.5 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer transition rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-700" title="Tải lên tài liệu (PDF, Word, Code...)">
+                    <i class="fa-solid fa-paperclip text-lg"></i>
+                    <input type="file" id="file-upload-input" class="hidden">
+                </label>
+
+                <!-- Nút đính kèm Ảnh -->
+                <label class="p-2.5 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer transition rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-700" title="Tải lên ảnh phân tích">
+                    <i class="fa-solid fa-image text-lg"></i>
+                    <input type="file" id="image-upload-input" accept="image/*" class="hidden">
+                </label>
+
+                <!-- Ô nhập tin nhắn -->
+                <textarea id="user-input" rows="1" placeholder="Nhập câu hỏi, yêu cầu giải bài tập hoặc tạo tài liệu..." class="flex-1 bg-transparent border-0 focus:ring-0 resize-none max-h-32 py-2.5 text-slate-800 dark:text-slate-100 placeholder-slate-400 text-sm"></textarea>
+
+                <!-- Nút Gửi -->
+                <button id="send-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl font-medium transition shadow-md shadow-emerald-900/10 flex items-center justify-center">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="text-center text-xs text-slate-400 mt-2">
+                Lumi AI có thể mắc sai sót — hãy đối chiếu với giáo trình, nhất là kiến thức quan trọng.
+            </div>
+        </div>
+    </main>
+
+    <!-- RIGHT PANEL: Phân tích & Biểu đồ tiến độ (Cột 3) -->
+    <aside class="w-80 overflow-y-auto bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col p-4 z-10 hidden xl:flex xl:static" id="tools-panel">
+        <div class="font-bold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-chart-line text-emerald-500"></i> Tiến độ & Phân tích Học tập
+        </div>
+
+        <!-- Khung chứa biểu đồ Chart.js -->
+        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700 h-44 relative mb-3">
+            <canvas id="learning-chart"></canvas>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700 mb-3">
+            <div class="flex items-center justify-between mb-2"><span class="font-semibold text-sm">🍅 Pomodoro</span><span id="pomo-count" class="text-xs text-slate-500"></span></div>
+            <div class="flex items-center justify-between">
+                <span id="pomo-display" class="font-mono text-2xl font-bold text-emerald-500">25:00</span>
+                <div class="flex gap-1"><button id="pomo-toggle" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs">Bắt đầu</button><button id="pomo-reset" class="px-3 py-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg text-xs">Đặt lại</button></div>
+            </div>
+            <div id="pomo-mode" class="text-xs text-slate-500 mt-1"></div>
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700 mb-3">
+            <div class="flex items-center justify-between mb-2"><span class="font-semibold text-sm">🎯 Mục tiêu hôm nay</span><span class="text-xs text-slate-500"><input id="goal-input" type="number" min="10" step="10" class="w-14 rounded px-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"> phút</span></div>
+            <div class="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div id="goal-bar" class="h-full bg-emerald-500 transition-all" style="width:0%"></div></div>
+            <div id="goal-text" class="text-xs text-slate-500 mt-1"></div>
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700 mb-3">
+            <div class="font-semibold text-sm mb-2">📅 Lịch ôn tập</div>
+            <div class="flex gap-1 mb-2"><input id="review-input" placeholder="Chủ đề vừa học..." class="flex-1 text-xs rounded-lg px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><button id="review-add" class="px-2.5 bg-emerald-600 text-white rounded-lg text-xs">+</button></div>
+            <div id="review-list" class="space-y-1 max-h-40 overflow-y-auto"></div>
+        </div>
+
+        <!-- Bảng điều khiển công cụ tạo file nhanh -->
+        <div class="mt-2 flex-1 flex flex-col">
+            <div class="font-semibold text-sm text-slate-700 dark:text-slate-300 mb-2">⚡ Gợi ý nhanh</div>
+            <div class="grid grid-cols-2 gap-2" id="file-generator-panel">
+                <button onclick="triggerQuickAction('summary')" class="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-left transition flex items-center gap-2"><i class="fa-solid fa-file-lines text-red-500 text-base"></i> Tóm tắt tài liệu</button>
+                <button onclick="triggerQuickAction('flashcard')" class="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-left transition flex items-center gap-2"><i class="fa-solid fa-clone text-purple-500 text-base"></i> Flashcard</button>
+                <button onclick="triggerQuickAction('quiz')" class="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-left transition flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-question text-amber-500 text-base"></i> Tạo Trắc nghiệm
+                </button>
+                <button onclick="triggerQuickAction('code')" class="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-left transition flex items-center gap-2">
+                    <i class="fa-solid fa-code text-blue-500 text-base"></i> Sửa Lỗi Code
+                </button>
+                <button onclick="triggerQuickAction('mindmap')" class="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-left transition flex items-center gap-2">
+                    <i class="fa-solid fa-sitemap text-emerald-500 text-base"></i> Sơ đồ Tư duy
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <div id="puter-consent" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
+        <div class="w-full max-w-md bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl p-5 shadow-2xl space-y-3 text-sm">
+            <div class="font-bold text-base">Trước khi tiếp tục</div>
+            <p>Để cung cấp AI miễn phí, Lumi AI dùng dịch vụ <b>Puter</b>. Bạn sẽ thấy một cửa sổ đăng nhập mang logo Puter (địa chỉ <b>puter.com</b>) — đây là bước bình thường, bạn có thể dùng tài khoản Google, Microsoft hoặc Apple.</p>
+            <ul class="list-disc ml-5 text-slate-600 dark:text-slate-300 space-y-1"><li>Trang này không nhận mật khẩu của bạn.</li><li>Chi phí AI tính vào hạn mức tài khoản Puter của bạn, không tính cho Lumi.</li><li>Nội dung chat đi qua Puter để được xử lý.</li></ul>
+            <div class="flex justify-end gap-2 pt-1"><button id="pc-no" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700">Để sau</button><button id="pc-ok" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">Tiếp tục</button></div>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
+        <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl p-5 shadow-2xl space-y-3 text-sm">
+            <div class="font-bold text-base">⚙️ Cài đặt AI</div>
+            <label class="block">Chế độ<select id="set-mode" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><option value="puter">Miễn phí hoàn toàn — đăng nhập Puter (không cần máy chủ, không cần key)</option><option value="gateway">Mặc định — đăng nhập Google, không cần API key</option><option value="demo">Demo (chưa kết nối AI)</option><option value="openai">Nâng cao: dùng API key riêng (chuẩn OpenAI)</option><option value="multi">Nâng cao: nhiều API key riêng (Đa-AI)</option><option value="backend">Backend FastAPI</option></select></label>
+            <div id="set-openai-box" class="space-y-2 hidden">
+                <label class="block">Nhà cung cấp (điền sẵn Base URL và model)<select id="set-preset" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></select></label>
+                <a id="key-link" href="#" target="_blank" rel="noopener" class="hidden text-xs text-emerald-600 underline">Lấy API key ở đâu?</a>
+                <label class="block">API key<input id="set-apiKey" type="password" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700" placeholder="Dán key vào đây"></label>
+                <details class="text-xs text-slate-500"><summary class="cursor-pointer">Tùy chọn nâng cao (Base URL, model)</summary><div class="space-y-2 mt-2">
+                    <label class="block">Base URL<input id="set-baseUrl" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
+                    <label class="block">Model (để trống/giữ mặc định nếu không rành)<input id="set-model" list="model-list" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><datalist id="model-list"></datalist></label>
+                    <button id="set-fetch-models" type="button" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700">Lấy danh sách model</button>
+                </div></details>
+                <p class="text-xs text-slate-500">API key chỉ lưu trong trình duyệt của bạn (localStorage) — chỉ dùng trên máy cá nhân. Nhà cung cấp cần cho phép gọi từ trình duyệt (CORS).</p>
+            </div>
+            <div id="set-puter-box" class="space-y-2 hidden">
+                <p class="text-xs text-slate-500">Lần đầu gửi tin, cửa sổ đăng nhập Puter sẽ hiện ra. Chi phí AI tính vào hạn mức tài khoản Puter của bạn, không tính cho chủ trang web. Nội dung chat đi qua Puter.</p>
+                <label class="block">Model trả lời<input id="set-puterModel" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
+                <label class="block">Model kiểm tra chéo (để khác model trả lời)<input id="set-puterChecker" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
+            </div>
+            <div id="set-multi-box" class="space-y-2 hidden">
+                <p class="text-xs text-slate-500">Thêm từ 2 model trở lên (nên khác nhà cung cấp). Gán vai: <b>Giải đáp</b> trả lời, <b>Kiểm tra</b> soát lỗi, <b>Cả hai</b> làm cả hai. Câu đơn giản chỉ gọi 1 model để tiết kiệm token; model lỗi/hết lượt sẽ tự chuyển sang model khác cùng vai.</p>
+                <div id="prov-list" class="space-y-2"></div>
+                <div class="flex gap-1"><select id="prov-preset" class="w-full rounded-lg p-1.5 text-xs bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 flex-1"></select><button id="prov-add" type="button" class="px-3 rounded-lg bg-emerald-600 text-white text-xs">+ Thêm</button></div>
+                <p class="text-xs text-slate-500">Tên model miễn phí thay đổi thường xuyên — hãy kiểm tra lại trên trang của nhà cung cấp. Key lưu trong trình duyệt của bạn.</p>
+            </div>
+            <div id="set-backend-box" class="hidden"><label class="block">Địa chỉ backend (gọi POST /chat)<input id="set-backendUrl" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label></div>
+            <div class="flex justify-end gap-2 pt-2"><button id="set-stats" class="hidden text-xs text-emerald-600 underline">Thống kê (admin)</button><button id="set-wipe" class="mr-auto text-xs text-red-500 underline">Xóa dữ liệu trên máy chủ</button><button id="set-close" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700">Đóng</button><button id="set-save" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">Lưu</button></div>
+        </div>
+    </div>
+
+    <!-- SCRIPT TÍCH HỢP TOÀN BỘ LOGIC CỐT LÕI (Coder 2 + Coder 3) -->
+    <script>
+        const API_BASE_URL = "http://localhost:8000";
+
+        const appState = {
+            currentSessionId: 'session_' + Date.now(),
+            sessions: {}, 
+            activeFile: null, 
+            activeImage: null,
+            isGenerating: false,
+            useRAG: true,      
+            wsConnection: null,
+            studySeconds: 0,
+            isDarkMode: false
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initApp();
+        });
+
+        function initApp() {
+            loadState();
+            setupEventListeners();
+            initLearningChart();
+            initWebSocket();
+            startStudyTimer();
+            initThemePreference();
+            initExtras();
+        }
+
+        // --- 1. Xử lý Sự kiện & Giao diện ---
+        function setupEventListeners() {
+            const sendBtn = document.getElementById("send-btn");
+            if(sendBtn) sendBtn.addEventListener("click", handleSendMessage);
+            
+            const userInput = document.getElementById("user-input");
+            if (userInput) {
+                userInput.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSendMessage();
+                    }
+                });
+            }
+
+            const fileInput = document.getElementById("file-upload-input");
+            if (fileInput) fileInput.addEventListener("change", (e) => handleFileSelection(e, 'file'));
+
+            const imageInput = document.getElementById("image-upload-input");
+            if (imageInput) imageInput.addEventListener("change", (e) => handleFileSelection(e, 'image'));
+
+            const newChatBtn = document.getElementById("new-chat-btn");
+            if (newChatBtn) newChatBtn.addEventListener("click", createNewSession);
+
+            const themeBtn = document.getElementById("theme-toggle-btn");
+            if (themeBtn) themeBtn.addEventListener("click", toggleDarkMode);
+
+            const ragToggle = document.getElementById("rag-filter-toggle");
+            if (ragToggle) {
+                ragToggle.addEventListener("change", (e) => {
+                    appState.useRAG = e.target.checked;
+                });
+            }
+        }
+
+        // --- 2. Dark Theme Controller ---
+        function initThemePreference() {
+            const saved = localStorage.getItem('omni_dark'); const prefersDark = saved !== null ? saved === '1' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (prefersDark) {
+                appState.isDarkMode = true;
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        function toggleDarkMode() {
+            appState.isDarkMode = !appState.isDarkMode;
+            document.documentElement.classList.toggle('dark', appState.isDarkMode);
+            try { localStorage.setItem('omni_dark', appState.isDarkMode ? '1' : '0'); } catch (e) {}
+        }
+
+        // --- 3. Xử lý File & Nén ảnh tự động dưới 5MB ---
+        async function handleFileSelection(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const previewContainer = document.getElementById("preview-container");
+            
+            if (type === 'image') {
+                try {
+                    const compressedImage = await compressImageIfNeeded(file, 5 * 1024 * 1024);
+                    appState.activeImage = compressedImage;
+                    
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        if(previewContainer) {
+                            previewContainer.innerHTML += `
+                                <div class="relative inline-block m-2" id="preview-img-box">
+                                    <img src="${e.target.result}" class="w-20 h-20 object-cover rounded-xl border border-emerald-500 shadow-sm" />
+                                    <button onclick="clearMedia('image')" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center font-bold">×</button>
+                                </div>`;
+                        }
+                    };
+                    reader.readAsDataURL(compressedImage);
+                } catch (err) {
+                    alert("Lỗi xử lý ảnh: " + err.message);
+                }
+            } else {
+                appState.activeFile = file;
+                if(previewContainer) {
+                    previewContainer.innerHTML += `
+                        <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700" id="preview-file-box">
+                            <span>📄 ${file.name}</span>
+                            <button onclick="clearMedia('file')" class="text-red-500 font-bold ml-2 hover:text-red-700">×</button>
+                        </div>`;
+                }
+            }
+        }
+
+        function compressImageIfNeeded(file, maxSizeInBytes) {
+            return new Promise((resolve) => {
+                if (file.size <= maxSizeInBytes) {
+                    return resolve(file);
+                }
+
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        
+                        const MAX_DIMENSION = 1920;
+                        if (width > height && width > MAX_DIMENSION) {
+                            height *= MAX_DIMENSION / width;
+                            width = MAX_DIMENSION;
+                        } else if (height > MAX_DIMENSION) {
+                            width *= MAX_DIMENSION / height;
+                            height = MAX_DIMENSION;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        let quality = 0.9;
+                        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+
+                        while (dataUrl.length * 0.75 > maxSizeInBytes && quality > 0.1) {
+                            quality -= 0.1;
+                            dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        }
+
+                        let arr = dataUrl.split(','), mime = arr[0].match(/:(.*?);/)[1],
+                        bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
+                        while(n--) { u8arr[n] = bstr.charCodeAt(n); }
+                        
+                        const compressedFile = new File([u8arr], file.name, { type: mime });
+                        resolve(compressedFile);
+                    };
+                };
+            });
+        }
+
+        // ===== Lưu trữ & tiện ích =====
+        const LS = {
+            get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+            set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} touch(k); schedulePush(k); }
+        };
+        const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        const today = () => iso(new Date());
+        const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+        const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        // === CẤU HÌNH CHO CHỦ TRANG WEB: điền 2 giá trị này sau khi triển khai thư mục gateway/ ===
+        const GATEWAY_URL = 'https://YOUR-GATEWAY.example.com';
+        const GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+        const GW_READY = !/YOUR[-_]/.test(GATEWAY_URL + GOOGLE_CLIENT_ID);
+        let auth = LS.get('omni_auth', null);
+        let settings = { providers: [], puterModel: 'openai/gpt-5.4-nano', puterChecker: 'google/gemini-2.5-flash', mode: GW_READY ? 'gateway' : 'puter', baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-4o-mini', backendUrl: API_BASE_URL };
+        const INTERVALS = [1, 3, 7];
+        const CARD_HINT = '\n\nHãy trả lời ngắn gọn, rồi kèm MỘT khối ```json đúng định dạng: {"type":"quiz","items":[{"q":"","options":["","","",""],"answer":0,"explain":""}]} — hoặc nếu là flashcard: {"type":"flashcard","items":[{"front":"","back":""}]}';
+        const DEMO = {
+            quiz: { type: 'quiz', items: [
+                { q: 'Đạo hàm của f(x) = x² là gì?', options: ['x', '2x', 'x²', '2'], answer: 1, explain: 'Quy tắc lũy thừa: (xⁿ)′ = n·xⁿ⁻¹.' },
+                { q: 'Đạo hàm của sin(x) là?', options: ['cos(x)', '-cos(x)', '-sin(x)', 'tan(x)'], answer: 0, explain: '(sin x)′ = cos x.' }] },
+            flash: { type: 'flashcard', items: [
+                { front: 'Quy tắc tích', back: '(u·v)′ = u′v + uv′' },
+                { front: 'Quy tắc chuỗi', back: '(f(g(x)))′ = f′(g(x))·g′(x)' }] }
+        };
+
+        function loadState() {
+            const dq = new URLSearchParams(location.search).get('dev'); if (dq === '1') LS.set('omni_dev', true); if (dq === '0') LS.set('omni_dev', false);
+            settings = Object.assign(settings, LS.get('omni_settings', {}));
+            appState.sessions = LS.get('omni_sessions', {});
+            appState.studySeconds = LS.get('omni_days', {})[today()] || 0;
+        }
+        function weekData() {
+            const days = LS.get('omni_days', {}), labels = [], values = [];
+            for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = iso(d); labels.push(k.slice(8) + '/' + k.slice(5, 7)); values.push(Math.round((days[k] || 0) / 60)); }
+            return { labels, values };
+        }
+        function saveStudyTime() {
+            const days = LS.get('omni_days', {}); days[today()] = appState.studySeconds; LS.set('omni_days', days);
+            updateLearningChart(weekData());
+        }
+        function initExtras() {
+            renderHistory(); initPomodoro(); initGoal(); initReviews(); updateModeLabel(); renderAuth(); initGoogle();
+            window.addEventListener('beforeunload', saveStudyTime);
+            document.getElementById('settings-btn').onclick = openSettings;
+            const sb = document.getElementById('sidebar'), tp = document.getElementById('tools-panel');
+            const closeSb = () => { sb.classList.add('hidden'); sb.classList.remove('flex'); };
+            document.getElementById('menu-btn').onclick = () => { sb.classList.toggle('hidden'); sb.classList.toggle('flex', !sb.classList.contains('hidden')); };
+            document.getElementById('tools-btn').onclick = () => { tp.classList.toggle('hidden'); ['flex', 'fixed', 'inset-y-0', 'right-0', 'z-30', 'shadow-2xl'].forEach(c => tp.classList.toggle(c)); };
+            document.getElementById('chat-container').addEventListener('click', () => { if (window.innerWidth < 768) closeSb(); });
+            pullSync();
+            document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastPull > 30000) pullSync(); });
+            document.getElementById('set-stats').onclick = async () => {
+                try {
+                    const r = await fetch(gw('/v1/admin/stats'), { headers: { 'Authorization': 'Bearer ' + auth.token } });
+                    if (!r.ok) throw new Error(r.status === 403 ? 'Tài khoản này không phải admin.' : 'Lỗi ' + r.status);
+                    const j = await r.json();
+                    alert('7 ngày gần nhất (ngày: người dùng / lượt)\n' + (j.days.map(d => `${d.day}: ${d.users} / ${d.requests}`).join('\n') || 'Chưa có dữ liệu') + `\n\nNgười dùng có dữ liệu đồng bộ: ${j.synced_users}\nModel (từ lần khởi động gần nhất): ` + (Object.entries(j.providers_since_restart).map(([k, v]) => `${k}=${v}`).join(', ') || '—'));
+                } catch (e) { alert(e.message); }
+            };
+            document.getElementById('set-wipe').onclick = async () => {
+                if (!auth) return alert('Hãy đăng nhập trước.');
+                if (!confirm('Xóa toàn bộ dữ liệu đồng bộ của bạn trên máy chủ? Dữ liệu trên thiết bị này vẫn còn (đăng xuất để ngừng đồng bộ).')) return;
+                try { const r = await fetch(gw('/v1/sync'), { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + auth.token } }); alert(r.ok ? 'Đã xóa dữ liệu trên máy chủ.' : 'Không xóa được, thử lại sau.'); } catch (e) { alert('Không kết nối được máy chủ.'); }
+            };
+            document.getElementById('set-close').onclick = closeSettings;
+            document.getElementById('set-save').onclick = saveSettings;
+            document.getElementById('set-mode').onchange = syncSettingsUI;
+            const ps = document.getElementById('set-preset');
+            ps.innerHTML = '<option value="">— Chọn —</option><option value="OpenAI">OpenAI (cần trả phí)</option>' + Object.keys(PRESETS).map(k => `<option>${k}</option>`).join('');
+            ps.onchange = () => {
+                const v = ps.value === 'OpenAI' ? { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' } : PRESETS[ps.value];
+                if (v) { document.getElementById('set-baseUrl').value = v.baseUrl; document.getElementById('set-model').value = v.model; }
+                const a = document.getElementById('key-link'); a.href = (v && v.keyUrl) || '#'; a.classList.toggle('hidden', !(v && v.keyUrl));
+            };
+            document.getElementById('set-fetch-models').onclick = async (e) => {
+                const base = document.getElementById('set-baseUrl').value.trim(), key = document.getElementById('set-apiKey').value.trim(), btn = e.target;
+                if (!base || !key) return alert('Hãy chọn nhà cung cấp và dán API key trước.');
+                btn.textContent = 'Đang tải…';
+                try {
+                    const r = await fetch(base.replace(/\/$/, '') + '/models', { headers: { 'Authorization': 'Bearer ' + key } });
+                    if (!r.ok) throw new Error(apiErr(r.status, base));
+                    const j = await r.json(), ids = (j.data || j.models || []).map(m => String(m.id || m.name).replace(/^models\//, ''));
+                    document.getElementById('model-list').innerHTML = ids.map(i => `<option value="${esc(i)}">`).join('');
+                    btn.textContent = `Đã tải ${ids.length} model — bấm vào ô Model để chọn`;
+                } catch (err) { btn.textContent = 'Lấy danh sách model'; alert(err.message); }
+            };
+            document.getElementById('prov-preset').innerHTML = Object.keys(PRESETS).map(k => `<option>${k}</option>`).join('') + '<option value="">Tùy chỉnh (trống)</option>';
+            document.getElementById('prov-add').onclick = () => { const k = document.getElementById('prov-preset').value; settings.providers = collectProviders(); settings.providers.push({ name: k || 'Model ' + (settings.providers.length + 1), baseUrl: '', model: '', ...(PRESETS[k] || {}), apiKey: '', role: ['solver', 'checker'][settings.providers.length] || 'both' }); renderProviders(); };
+            document.getElementById('prov-list').onclick = e => { if (e.target.closest('[data-del]')) { e.target.closest('.prov').remove(); settings.providers = collectProviders(); renderProviders(); } };
+        }
+
+        // ===== Cài đặt AI =====
+        const SET_KEYS = ['puterModel', 'puterChecker', 'mode', 'baseUrl', 'apiKey', 'model', 'backendUrl'];
+        const PRESETS = {
+            'Google Gemini': { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash', keyUrl: 'https://aistudio.google.com/apikey' },
+            'Groq': { baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile', keyUrl: 'https://console.groq.com/keys' },
+            'OpenRouter (free)': { baseUrl: 'https://openrouter.ai/api/v1', model: 'meta-llama/llama-3.3-70b-instruct:free', keyUrl: 'https://openrouter.ai/keys' },
+            'Mistral': { baseUrl: 'https://api.mistral.ai/v1', model: 'mistral-small-latest', keyUrl: 'https://console.mistral.ai/api-keys' },
+            'Cerebras': { baseUrl: 'https://api.cerebras.ai/v1', model: 'llama-3.3-70b', keyUrl: 'https://cloud.cerebras.ai' }
+        };
+        const ROLES = { solver: 'Giải đáp', checker: 'Kiểm tra', both: 'Cả hai' };
+        function renderProviders() {
+            const F = 'class="w-full rounded-lg p-1.5 text-xs bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"';
+            document.getElementById('prov-list').innerHTML = settings.providers.map(p => `<div class="prov border border-slate-300 dark:border-slate-700 rounded-lg p-2 space-y-1"><div class="flex gap-1"><input data-f="name" value="${esc(p.name)}" ${F}><select data-f="role" ${F}>${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${p.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select><button type="button" data-del class="text-red-500 px-2">×</button></div>${PRESETS[p.name] ? `<a href="${PRESETS[p.name].keyUrl}" target="_blank" rel="noopener" class="text-xs text-emerald-600 underline">Lấy key ở đâu?</a>` : ''}<input data-f="apiKey" type="password" value="${esc(p.apiKey)}" placeholder="Dán API key của ${esc(p.name)}" ${F}><details class="text-xs text-slate-500"><summary class="cursor-pointer">Tùy chọn nâng cao (Base URL, model)</summary><div class="space-y-1 mt-1"><input data-f="baseUrl" value="${esc(p.baseUrl)}" placeholder="Base URL" ${F}><input data-f="model" value="${esc(p.model)}" placeholder="Model" ${F}></div></details></div>`).join('') || '<div class="text-xs text-slate-400">Chưa có model nào.</div>';
+        }
+        function collectProviders() {
+            return [...document.querySelectorAll('#prov-list .prov')].map(r => Object.fromEntries([...r.querySelectorAll('[data-f]')].map(i => [i.dataset.f, i.value.trim()])));
+        }
+        function syncSettingsUI() {
+            document.getElementById('set-multi-box').classList.toggle('hidden', document.getElementById('set-mode').value !== 'multi');
+            document.getElementById('set-puter-box').classList.toggle('hidden', document.getElementById('set-mode').value !== 'puter');
+            const m = document.getElementById('set-mode').value;
+            document.getElementById('set-openai-box').classList.toggle('hidden', m !== 'openai');
+            document.getElementById('set-backend-box').classList.toggle('hidden', m !== 'backend');
+        }
+        function openSettings() {
+            SET_KEYS.forEach(k => document.getElementById('set-' + k).value = settings[k]);
+            renderProviders(); syncSettingsUI();
+            const dev = LS.get('omni_dev', false);
+            [...document.getElementById('set-mode').options].forEach(o => { o.hidden = o.disabled = ['demo', 'openai', 'multi', 'backend'].includes(o.value) && !dev; });
+            document.getElementById('set-stats').classList.toggle('hidden', !(dev && auth && auth.user.admin));
+            const m = document.getElementById('settings-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeSettings() { const m = document.getElementById('settings-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function saveSettings() {
+            SET_KEYS.forEach(k => settings[k] = document.getElementById('set-' + k).value.trim());
+            settings.providers = collectProviders(); LS.set('omni_settings', settings); closeSettings(); updateModeLabel();
+        }
+        function updateModeLabel() {
+            const el = document.getElementById('realtime-status'); if (!el) return;
+            el.innerText = settings.mode === 'puter' ? 'Miễn phí: dùng tài khoản Puter của bạn' : settings.mode === 'gateway' ? (auth ? 'Đã đăng nhập: ' + auth.user.name : 'Đăng nhập Google để dùng AI miễn phí') : settings.mode === 'multi' ? 'Đa-AI: ' + settings.providers.filter(p => p.apiKey).length + ' model sẵn sàng' : settings.mode === 'openai' ? 'AI đang dùng API: ' + settings.model : settings.mode === 'backend' ? 'Kết nối backend: ' + settings.backendUrl : 'Chế độ demo — chưa kết nối AI thật (mở ⚙️ để cài đặt)';
+        }
+
+        // ===== Pomodoro, mục tiêu, lịch ôn tập =====
+        const pomo = { focus: true, left: 25 * 60, timer: null };
+        function pomoRender() {
+            const m = String(Math.floor(pomo.left / 60)).padStart(2, '0'), s = String(pomo.left % 60).padStart(2, '0');
+            document.getElementById('pomo-display').textContent = m + ':' + s;
+            document.getElementById('pomo-mode').textContent = pomo.focus ? 'Tập trung (25 phút)' : 'Nghỉ ngắn (5 phút)';
+            document.getElementById('pomo-toggle').textContent = pomo.timer ? 'Tạm dừng' : 'Bắt đầu';
+            const p = LS.get('omni_pomo', {}); document.getElementById('pomo-count').textContent = (p.date === today() ? p.n : 0) + ' phiên hôm nay';
+        }
+        function beep() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(); o.connect(c.destination); o.frequency.value = 880; o.start(); setTimeout(() => { o.stop(); c.close(); }, 500); } catch (e) {} }
+        function pomoTick() {
+            if (--pomo.left <= 0) {
+                if (pomo.focus) { const p = LS.get('omni_pomo', {}); LS.set('omni_pomo', { date: today(), n: (p.date === today() ? p.n : 0) + 1 }); }
+                pomo.focus = !pomo.focus; pomo.left = (pomo.focus ? 25 : 5) * 60; beep();
+            }
+            pomoRender();
+        }
+        function initPomodoro() {
+            document.getElementById('pomo-toggle').onclick = () => { if (pomo.timer) { clearInterval(pomo.timer); pomo.timer = null; } else pomo.timer = setInterval(pomoTick, 1000); pomoRender(); };
+            document.getElementById('pomo-reset').onclick = () => { clearInterval(pomo.timer); pomo.timer = null; pomo.focus = true; pomo.left = 25 * 60; pomoRender(); };
+            pomoRender();
+        }
+        function updateGoalBar() {
+            const g = LS.get('omni_goal', 120), min = Math.floor(appState.studySeconds / 60);
+            document.getElementById('goal-bar').style.width = Math.min(100, min / g * 100) + '%';
+            document.getElementById('goal-text').textContent = min + '/' + g + ' phút' + (min >= g ? ' 🎉 Đạt mục tiêu!' : '');
+        }
+        function initGoal() {
+            const inp = document.getElementById('goal-input'); inp.value = LS.get('omni_goal', 120);
+            inp.onchange = () => { LS.set('omni_goal', Math.max(10, +inp.value || 120)); inp.value = LS.get('omni_goal', 120); updateGoalBar(); };
+            updateGoalBar();
+        }
+        function renderReviews() {
+            const list = LS.get('omni_reviews', []).map((r, i) => ({ ...r, i })).sort((a, b) => a.due.localeCompare(b.due));
+            document.getElementById('review-list').innerHTML = list.length ? list.map(r => {
+                const due = r.due <= today();
+                return `<div class="flex items-center gap-1 text-xs p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 ${due ? 'bg-amber-100 dark:bg-amber-900/30' : 'bg-white dark:bg-slate-900'}"><span class="flex-1 truncate" title="${esc(r.topic)}">${esc(r.topic)}<br><span class="text-slate-400">Lần ${r.step + 1}/3 · ${r.due.slice(8)}/${r.due.slice(5, 7)}${due ? ' · đến hạn' : ''}</span></span><button data-a="done" data-i="${r.i}" class="text-emerald-600 font-bold px-1" title="Đã ôn">✓</button><button data-a="del" data-i="${r.i}" class="text-red-500 font-bold px-1" title="Xóa">×</button></div>`;
+            }).join('') : '<div class="text-xs text-slate-400">Thêm chủ đề để tạo lịch ôn sau 1, 3 và 7 ngày.</div>';
+        }
+        function initReviews() {
+            const inp = document.getElementById('review-input');
+            const add = () => { const t = inp.value.trim(); if (!t) return; const l = LS.get('omni_reviews', []); l.push({ topic: t, step: 0, due: addDays(INTERVALS[0]) }); LS.set('omni_reviews', l); inp.value = ''; renderReviews(); };
+            document.getElementById('review-add').onclick = add;
+            inp.onkeydown = e => { if (e.key === 'Enter') add(); };
+            document.getElementById('review-list').onclick = e => {
+                const b = e.target.closest('button'); if (!b) return;
+                const l = LS.get('omni_reviews', []), idx = +b.dataset.i, r = l[idx]; if (!r) return;
+                if (b.dataset.a === 'del' || r.step + 1 >= INTERVALS.length) l.splice(idx, 1); else { r.step++; r.due = addDays(INTERVALS[r.step]); }
+                LS.set('omni_reviews', l); renderReviews();
+            };
+            renderReviews();
+        }
+
+        // ===== Lịch sử chat =====
+        function curSession() { return appState.sessions[appState.currentSessionId] ||= { title: 'Đoạn chat mới', ts: Date.now(), messages: [] }; }
+        function renderHistory() {
+            const el = document.getElementById('chat-history-list'), S = appState.sessions;
+            const ids = Object.keys(S).sort((a, b) => S[b].ts - S[a].ts);
+            el.innerHTML = ids.length ? ids.map(id => `<div class="group flex items-center gap-1 text-sm p-2 rounded-lg cursor-pointer ${id === appState.currentSessionId ? 'bg-slate-800 text-white' : 'hover:bg-slate-800/50 text-slate-400'}" onclick="openSession('${id}')"><span class="truncate flex-1">💬 ${esc(S[id].title)}</span><button class="opacity-0 group-hover:opacity-100 hover:text-red-400" title="Xóa" onclick="event.stopPropagation();deleteSession('${id}')">×</button></div>`).join('') : '<div class="text-xs text-slate-500 p-2">Chưa có đoạn chat nào.</div>';
+        }
+        window.openSession = function(id) {
+            if (!appState.sessions[id]) return;
+            appState.currentSessionId = id;
+            document.getElementById('chat-container').innerHTML = '';
+            appState.sessions[id].messages.forEach(m => appendMessage(m.text, m.sender, m, false));
+            renderHistory();
+        };
+        window.deleteSession = function(id) {
+            const dl = LS.get('omni_deleted', {}); dl[id] = Date.now(); LS.set('omni_deleted', dl);
+            delete appState.sessions[id]; LS.set('omni_sessions', appState.sessions);
+            if (id === appState.currentSessionId) createNewSession(); else renderHistory();
+        };
+
+        // ===== File / ảnh =====
+        window.clearMedia = function(type) {
+            if (type === 'image') appState.activeImage = null; else appState.activeFile = null;
+            const b = document.getElementById(type === 'image' ? 'preview-img-box' : 'preview-file-box'); if (b) b.parentElement === document.getElementById('preview-container') ? b.remove() : b.parentElement.remove();
+            document.getElementById(type === 'image' ? 'image-upload-input' : 'file-upload-input').value = '';
+        };
+        const isTextFile = f => f.type.startsWith('text/') || /\.(txt|md|csv|json|py|js|ts|c|cpp|h|ino|java|html|css|xml|ya?ml|log)$/i.test(f.name);
+
+        // ===== Markdown, code, flashcard & trắc nghiệm =====
+        const renderMd = t => (window.marked && window.DOMPurify) ? DOMPurify.sanitize(marked.parse(t || '')) : esc(t || '');
+        function enhanceCode(root) {
+            root.querySelectorAll('pre').forEach(pre => {
+                const code = pre.querySelector('code'); if (code && window.hljs) hljs.highlightElement(code);
+                const b = document.createElement('button'); b.className = 'copy-btn'; b.textContent = 'Sao chép';
+                b.onclick = () => { navigator.clipboard.writeText((code || pre).innerText); b.textContent = 'Đã chép'; setTimeout(() => b.textContent = 'Sao chép', 1500); };
+                pre.appendChild(b);
+            });
+        }
+        function extractCard(raw) {
+            const m = raw.match(/```json\s*([\s\S]*?)```/);
+            if (m) { try { const c = JSON.parse(m[1]); if ((c.type === 'quiz' || c.type === 'flashcard') && Array.isArray(c.items) && c.items.length) return { text: raw.replace(m[0], '').trim(), card: c }; } catch (e) {} }
+            return { text: raw, card: null };
+        }
+        function renderCard(card) {
+            const box = document.createElement('div');
+            box.className = 'mt-3 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/30 text-slate-800 dark:text-slate-100';
+            const items = card.items, isQuiz = card.type === 'quiz'; let i = 0, score = 0;
+            const mk = (label, fn) => { const b = document.createElement('button'); b.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white'; b.textContent = label; b.onclick = fn; return b; };
+            const draw = () => {
+                box.innerHTML = '';
+                if (i >= items.length) {
+                    const d = document.createElement('div'); d.className = 'text-center font-semibold mb-2';
+                    d.textContent = isQuiz ? `🎉 Kết quả: ${score}/${items.length} câu đúng` : '✅ Bạn đã xem hết bộ thẻ';
+                    box.append(d, mk('Làm lại', () => { i = 0; score = 0; draw(); })); return;
+                }
+                const it = items[i], head = document.createElement('div');
+                head.className = 'text-xs text-slate-500 mb-2'; head.textContent = `${isQuiz ? 'Trắc nghiệm' : 'Flashcard'} ${i + 1}/${items.length}`; box.appendChild(head);
+                const next = mk(i === items.length - 1 ? 'Kết thúc' : 'Tiếp →', () => { i++; draw(); });
+                if (isQuiz) {
+                    const q = document.createElement('div'); q.className = 'font-medium mb-2'; q.textContent = it.q; box.appendChild(q);
+                    const exp = document.createElement('div'), opts = []; exp.className = 'text-sm mt-2'; let done = false;
+                    (it.options || []).forEach((o, k) => {
+                        const b = document.createElement('button'); b.className = 'block w-full text-left text-sm p-2 mb-1 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-white dark:hover:bg-slate-700 transition'; b.textContent = o; opts.push(b);
+                        b.onclick = () => { if (done) return; done = true; if (k === it.answer) score++; else b.classList.add('bg-red-200', 'dark:bg-red-900'); if (opts[it.answer]) opts[it.answer].classList.add('bg-emerald-200', 'dark:bg-emerald-800'); exp.textContent = it.explain || ''; box.appendChild(next); };
+                        box.appendChild(b);
+                    });
+                    box.appendChild(exp);
+                } else {
+                    let back = false; const c = document.createElement('div'), hint = document.createElement('div');
+                    c.className = 'cursor-pointer min-h-[5rem] flex items-center justify-center text-center p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium mb-2 select-none';
+                    hint.className = 'text-xs text-slate-400 mb-2'; hint.textContent = 'Nhấn vào thẻ để lật';
+                    const show = () => { c.textContent = back ? it.back : it.front; c.classList.toggle('text-emerald-600', back); };
+                    c.onclick = () => { back = !back; show(); }; show(); box.append(c, hint, next);
+                }
+            };
+            draw(); return box;
+        }
+
+        // ===== Gửi tin nhắn & gọi AI =====
+        async function getReply(s, text, file, image, hooks) {
+            const wantQuiz = /trắc nghiệm|quiz/i.test(text), wantFlash = /flashcard|thẻ ghi nhớ/i.test(text);
+            const prompt = text + ((wantQuiz || wantFlash) ? CARD_HINT : '');
+            if (settings.mode === 'puter') return puterReply(s, text, file, image, prompt, hooks);
+            if (settings.mode === 'gateway') return gatewayReply(s, text, file, image, prompt, hooks);
+            if (settings.mode === 'multi') return multiReply(s, text, file, image, prompt);
+            if (settings.mode === 'demo') {
+                await new Promise(r => setTimeout(r, 600));
+                const card = wantFlash ? DEMO.flash : wantQuiz ? DEMO.quiz : null;
+                return { text: card ? 'Bộ mẫu (chế độ demo) — thử tương tác bên dưới:' : 'Đây là chế độ **demo**, chưa kết nối AI thật. Mở ⚙️ **Cài đặt** để nhập API hoặc backend.', card };
+            }
+            if (settings.mode === 'backend') {
+                const fd = new FormData();
+                fd.append('session_id', appState.currentSessionId); fd.append('prompt', prompt); fd.append('use_rag', appState.useRAG);
+                if (file) fd.append('file', file); if (image) fd.append('image', image);
+                const res = await fetch(settings.backendUrl.replace(/\/$/, '') + '/chat', { method: 'POST', body: fd });
+                if (!res.ok) throw new Error('Backend trả về lỗi ' + res.status);
+                const j = await res.json();
+                return { ...extractCard(j.reply || j.response || ''), file: j.generated_file || null };
+            }
+            if (!settings.apiKey) throw new Error('Chưa nhập API key — mở ⚙️ Cài đặt.');
+            const sys = 'Bạn là Lumi AI, trợ lý học tập. Trả lời bằng tiếng Việt, dùng Markdown, không bịa đặt.' + (appState.useRAG ? ' Chỉ dựa vào tài liệu người dùng cung cấp khi có; nếu tài liệu không có thông tin thì nói rõ là không tìm thấy.' : '');
+            const msgs = [{ role: 'system', content: sys }, ...s.messages.slice(-20).map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.text }))];
+            let content = prompt;
+            if (file) {
+                if (!isTextFile(file)) throw new Error('Chế độ API trực tiếp chỉ đọc được file văn bản/code (txt, md, csv, py, ino...). Với PDF/Word hãy dùng chế độ Backend.');
+                content += `\n\n[Tài liệu: ${file.name}]\n` + (await file.text()).slice(0, 30000);
+            }
+            if (image) {
+                const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(image); });
+                content = [{ type: 'text', text: content || 'Hãy phân tích ảnh này.' }, { type: 'image_url', image_url: { url } }];
+            }
+            msgs[msgs.length - 1].content = content;
+            const res = await fetch(settings.baseUrl.replace(/\/$/, '') + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + settings.apiKey }, body: JSON.stringify({ model: settings.model, messages: msgs }) });
+            if (!res.ok) throw new Error(apiErr(res.status, settings.baseUrl));
+            const j = await res.json();
+            return { ...extractCard(j.choices[0].message.content), file: null };
+        }
+
+        // ===== Đa-AI: phân công + kiểm tra chéo =====
+        const replyCache = new Map();
+        async function callChat(p, msgs, max) {
+            const res = await fetch(p.baseUrl.replace(/\/$/, '') + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + p.apiKey }, body: JSON.stringify({ model: p.model, messages: msgs, max_tokens: max, temperature: 0.3 }) });
+            if (!res.ok) throw new Error(`${p.name} lỗi ${res.status}`);
+            const j = await res.json();
+            return { text: j.choices[0].message.content || '', tokens: (j.usage && j.usage.total_tokens) || 0 };
+        }
+        async function tryRole(role, msgs, max, trace, skip) {
+            const list = settings.providers.filter(p => p.apiKey && p.model && p.baseUrl && (p.role === role || p.role === 'both') && p !== skip);
+            for (const p of list) { try { const r = await callChat(p, msgs, max); r.p = p; return r; } catch (e) { trace.push('⚠️ ' + e.message); } }
+            return null;
+        }
+        async function multiReply(s, text, file, image, prompt) {
+            if (image) throw new Error('Chế độ Đa-AI chưa hỗ trợ ảnh — hãy dùng chế độ API trực tiếp cho ảnh.');
+            const cacheKey = prompt + '|' + (file ? file.name + file.size : '');
+            if (replyCache.has(cacheKey)) return { ...replyCache.get(cacheKey), trace: '♻️ Dùng lại kết quả đã có (0 token)' };
+            let doc = '';
+            if (file) { if (!isTextFile(file)) throw new Error('Đa-AI chỉ đọc được file văn bản/code. PDF/Word cần chế độ Backend.'); doc = await file.text(); }
+            const trace = []; let tokens = 0;
+            const complex = !!file || text.length > 200 || /code|lỗi|tính|giải|chứng minh|bài tập|trắc nghiệm|quiz|flashcard|so sánh|tại sao|\d\s*[+\-*/^=]\s*\d/i.test(text);
+            const sys = { role: 'system', content: 'Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ.' + (doc ? ' Chỉ dựa vào tài liệu đính kèm.' : '') + (appState.useRAG ? ' Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc.' : '') };
+            const hist = s.messages.slice(-7, -1).map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: (m.text || '').slice(0, 1500) }));
+            const msgs = [sys, ...hist, { role: 'user', content: prompt + (doc ? `\n\n[Tài liệu: ${file.name}]\n` + doc.slice(0, 12000) : '') }];
+            const a = await tryRole('solver', msgs, 1500, trace);
+            if (!a) throw new Error('Không có model "Giải đáp" nào hoạt động (kiểm tra key/model). ' + trace.join('; '));
+            tokens += a.tokens; let answer = a.text; trace.unshift(`${a.p.name} giải đáp`);
+            if (complex) {
+                const chk = [{ role: 'system', content: 'Bạn là người kiểm tra. Chỉ trả JSON: {"ok":true|false,"issues":["..."]}. ok=false chỉ khi có lỗi sự thật, tính toán hoặc code rõ ràng; bỏ qua văn phong.' }, { role: 'user', content: `Câu hỏi: ${text.slice(0, 1500)}\n${doc ? 'Tài liệu (trích): ' + doc.slice(0, 3000) + '\n' : ''}Câu trả lời cần kiểm tra:\n${answer}` }];
+                const c = await tryRole('checker', chk, 300, trace, a.p);
+                if (!c) trace.push('chưa kiểm tra chéo (cần thêm 1 model khác vai Kiểm tra)');
+                else {
+                    tokens += c.tokens; let v = null; try { v = JSON.parse(c.text.match(/\{[\s\S]*\}/)[0]); } catch (e) {}
+                    if (!v) trace.push(`${c.p.name} kiểm tra: không đọc được kết quả`);
+                    else if (v.ok) trace.push(`${c.p.name} kiểm tra ✅`);
+                    else {
+                        trace.push(`${c.p.name} phát hiện lỗi`);
+                        const r = await tryRole('solver', [...msgs, { role: 'assistant', content: answer }, { role: 'user', content: 'Người kiểm tra nêu: ' + (v.issues || []).join('; ') + '. Hãy sửa và trả lời lại đầy đủ, ngắn gọn.' }], 1500, trace);
+                        if (r) { tokens += r.tokens; answer = r.text; trace.push(`${r.p.name} sửa lại ✏️`); }
+                    }
+                }
+            } else trace.push('câu đơn giản → bỏ qua kiểm tra để tiết kiệm token');
+            const out = extractCard(answer); replyCache.set(cacheKey, { text: out.text, card: out.card, file: null });
+            return { ...out, file: null, trace: trace.join(' → ') + (tokens ? ` · ~${tokens} token` : '') };
+        }
+
+        // ===== Gateway: đăng nhập Google, không cần API key =====
+        // ===== Đồng bộ theo tài khoản =====
+        let pushTimer = 0, applying = false, lastPull = 0;
+        const SYNCED = ['omni_sessions', 'omni_reviews', 'omni_goal', 'omni_days', 'omni_deleted'];
+        const gw = path => GATEWAY_URL.replace(/\/$/, '') + path;
+        function touch(k) { if (applying || (k !== 'omni_reviews' && k !== 'omni_goal')) return; const m = LS.get('omni_meta', {}); m[k] = Date.now(); localStorage.setItem('omni_meta', JSON.stringify(m)); }
+        function schedulePush(k) { if (applying || !auth || !GW_READY || !SYNCED.includes(k)) return; clearTimeout(pushTimer); pushTimer = setTimeout(pushSync, 3000); }
+        function setSyncStatus(t, ok) { const e = document.getElementById('sync-ico'); if (e) { e.title = t; e.style.opacity = ok ? 1 : 0.4; } }
+        const collectLocal = () => ({ sessions: LS.get('omni_sessions', {}), reviews: LS.get('omni_reviews', []), goal: LS.get('omni_goal', 120), days: LS.get('omni_days', {}), deleted: LS.get('omni_deleted', {}), meta: LS.get('omni_meta', {}) });
+        async function pushSync() {
+            if (!auth || !GW_READY) return;
+            const d = collectLocal(), byTs = (a, b) => d.sessions[a].ts - d.sessions[b].ts;
+            Object.keys(d.sessions).sort(byTs).slice(0, Math.max(0, Object.keys(d.sessions).length - 50)).forEach(id => delete d.sessions[id]);
+            while (JSON.stringify(d).length > 900000 && Object.keys(d.sessions).length > 1) delete d.sessions[Object.keys(d.sessions).sort(byTs)[0]];
+            try { const r = await fetch(gw('/v1/sync'), { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token }, body: JSON.stringify({ data: d }) }); setSyncStatus(r.ok ? 'Đã đồng bộ lên tài khoản' : 'Chưa đồng bộ được', r.ok); } catch (e) { setSyncStatus('Chưa đồng bộ được (mất kết nối)', false); }
+        }
+        function mergeData(r, l) {
+            const lm = l.meta || {}, rm = r.meta || {}, del = { ...(r.deleted || {}), ...l.deleted }, sessions = { ...(r.sessions || {}) }, days = { ...(r.days || {}) };
+            for (const [id, ss] of Object.entries(l.sessions)) if (!sessions[id] || ss.ts > sessions[id].ts) sessions[id] = ss;
+            Object.keys(del).forEach(id => delete sessions[id]);
+            for (const [k, v] of Object.entries(l.days)) days[k] = Math.max(days[k] || 0, v);
+            const pick = (k, lv, rv) => ((lm[k] || 0) >= (rm[k] || 0) ? lv : rv);
+            return { sessions, days, deleted: del, reviews: pick('omni_reviews', l.reviews, r.reviews) || [], goal: pick('omni_goal', l.goal, r.goal) || 120,
+                meta: { omni_reviews: Math.max(lm.omni_reviews || 0, rm.omni_reviews || 0), omni_goal: Math.max(lm.omni_goal || 0, rm.omni_goal || 0) } };
+        }
+        async function pullSync() {
+            if (!auth || !GW_READY) return; lastPull = Date.now();
+            try {
+                const res = await fetch(gw('/v1/sync'), { headers: { 'Authorization': 'Bearer ' + auth.token } });
+                if (!res.ok) return setSyncStatus('Chưa đồng bộ được', false);
+                const { data } = await res.json();
+                if (!data) return pushSync();
+                const m = mergeData(data, collectLocal());
+                applying = true;
+                LS.set('omni_sessions', m.sessions); LS.set('omni_reviews', m.reviews); LS.set('omni_goal', m.goal); LS.set('omni_days', m.days); LS.set('omni_deleted', m.deleted); LS.set('omni_meta', m.meta);
+                applying = false;
+                appState.sessions = m.sessions; appState.studySeconds = Math.max(appState.studySeconds, m.days[today()] || 0);
+                renderHistory(); renderReviews(); initGoal(); pushSync();
+            } catch (e) { applying = false; setSyncStatus('Chưa đồng bộ được (mất kết nối)', false); }
+        }
+        async function logout() {
+            await pushSync();
+            if (confirm('Xóa lịch sử chat đã lưu trên thiết bị này? (Dữ liệu vẫn còn trong tài khoản của bạn.)')) { ['omni_sessions', 'omni_reviews', 'omni_goal', 'omni_days', 'omni_deleted', 'omni_meta'].forEach(k => localStorage.removeItem(k)); appState.studySeconds = 0; }
+            auth = null; LS.set('omni_auth', null); location.reload();
+        }
+
+        function apiErr(code, base) {
+            const host = (String(base).match(/\/\/([^/]+)/) || [])[1] || base;
+            if (code === 401 || code === 403) return `Key không hợp lệ với ${host}. Hãy kiểm tra key có đúng của nhà cung cấp này không, và Base URL trong ⚙️ Cài đặt.`;
+            if (code === 429) return `${host} báo hết lượt hoặc hết credit. Hãy chờ một lúc, đổi nhà cung cấp/model, hoặc dùng gói miễn phí (Groq, Gemini).`;
+            return `${host} trả về lỗi ${code}.`;
+        }
+        // ===== Puter: người dùng tự trả bằng tài khoản Puter (chủ trang web không tốn phí, không cần máy chủ) =====
+        function askPuterConsent() {
+            if (LS.get('omni_puter_ok', false)) return Promise.resolve(true);
+            return new Promise(res => {
+                const m = document.getElementById('puter-consent'); m.classList.remove('hidden'); m.classList.add('flex');
+                const done = ok => { m.classList.add('hidden'); m.classList.remove('flex'); if (ok) LS.set('omni_puter_ok', true); res(ok); };
+                document.getElementById('pc-ok').onclick = () => done(true);
+                document.getElementById('pc-no').onclick = () => done(false);
+            });
+        }
+        async function puterReply(s, text, file, image, prompt, hooks) {
+            if (location.protocol === 'file:') throw new Error('Chế độ Puter cần chạy trang qua địa chỉ web, không mở trực tiếp file. Hãy chạy máy chủ cục bộ (python3 -m http.server 8000 rồi mở http://localhost:8000/webhoctap.html) hoặc đưa lên GitHub Pages.');
+            if (!window.puter) throw new Error('Không tải được Puter.js — kiểm tra kết nối mạng hoặc trình chặn quảng cáo.');
+            if (!(await askPuterConsent())) throw new Error('Bạn đã chọn để sau. Chế độ miễn phí cần đăng nhập Puter để dùng AI.');
+            if (image) throw new Error('Chế độ này chưa hỗ trợ gửi ảnh.');
+            let doc = '';
+            if (file) { if (!isTextFile(file)) throw new Error('Hiện chỉ đọc được file văn bản/code (txt, md, csv, py, ino...).'); doc = (await file.text()).slice(0, 12000); }
+            const sys = 'Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ.' + (doc ? ' Chỉ dựa vào tài liệu đính kèm.' : '') + (appState.useRAG ? ' Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc.' : '');
+            const hist = s.messages.slice(-7, -1).map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: (m.text || '').slice(0, 1500) }));
+            const msgs = [{ role: 'system', content: sys }, ...hist, { role: 'user', content: prompt + (doc ? `\n\n[Tài liệu: ${file.name}]\n` + doc : '') }];
+            const out = x => { const c = x && x.message ? x.message.content : x; return typeof c === 'string' ? c : Array.isArray(c) ? (c[0] && c[0].text) || '' : (x && x.text) || String(x); };
+            const run = async (messages, model) => { const r = await puter.ai.chat(messages, { model, stream: true }); let t = ''; for await (const part of r) { if (part && part.text) { t += part.text; hooks.delta(t); } } return t; };
+            const M = settings.puterModel, C = settings.puterChecker, trace = [`${M} giải đáp`];
+            try {
+                let answer = await run(msgs, M);
+                const complex = !!doc || text.length > 200 || /code|lỗi|tính|giải|chứng minh|bài tập|trắc nghiệm|quiz|flashcard|so sánh|tại sao|\d\s*[+\-*/^=]\s*\d/i.test(text);
+                if (complex && C && C !== M) {
+                    hooks.status('Đang kiểm tra chéo…');
+                    const r = await puter.ai.chat([{ role: 'system', content: 'Bạn là người kiểm tra. Chỉ trả JSON: {"ok":true|false,"issues":["..."]}. ok=false chỉ khi có lỗi sự thật, tính toán hoặc code rõ ràng; bỏ qua văn phong.' }, { role: 'user', content: `Câu hỏi: ${text.slice(0, 1500)}\n${doc ? 'Tài liệu (trích): ' + doc.slice(0, 3000) + '\n' : ''}Câu trả lời cần kiểm tra:\n${answer}` }], { model: C });
+                    let v = null; try { v = JSON.parse(out(r).match(/\{[\s\S]*\}/)[0]); } catch (e) {}
+                    if (!v) trace.push(`${C} kiểm tra: không đọc được kết quả`);
+                    else if (v.ok) trace.push(`${C} kiểm tra ✅`);
+                    else {
+                        trace.push(`${C} phát hiện lỗi`); hooks.status('Phát hiện lỗi, đang sửa lại…'); hooks.delta('');
+                        answer = await run([...msgs, { role: 'assistant', content: answer }, { role: 'user', content: 'Người kiểm tra nêu: ' + (v.issues || []).join('; ') + '. Hãy sửa và trả lời lại đầy đủ, ngắn gọn.' }], M);
+                        trace.push(`${M} sửa lại ✏️`);
+                    }
+                } else if (!complex) trace.push('câu đơn giản → bỏ qua kiểm tra');
+                return { ...extractCard(answer), file: null, trace: trace.join(' → ') + ' · tính vào tài khoản Puter của bạn' };
+            } catch (e) { throw new Error((e && (e.message || (e.error && e.error.message))) || 'Puter báo lỗi — bạn có thể đã hủy đăng nhập hoặc hết hạn mức. Hãy thử lại.'); }
+        }
+
+        function createLive() {
+            const chat = document.getElementById('chat-container'), row = document.createElement('div');
+            row.className = 'flex justify-start mb-4';
+            row.innerHTML = '<div class="max-w-2xl rounded-2xl p-4 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm border border-slate-200/80 dark:border-slate-700/80"><div class="font-semibold text-emerald-600 dark:text-emerald-400 mb-1 flex items-center gap-2"><i class="fa-solid fa-robot"></i> <b>Lumi AI</b></div><div class="md leading-relaxed"></div><div class="live-status text-xs text-slate-400 mt-2"></div></div>';
+            chat.appendChild(row);
+            const body = row.querySelector('.md'), st = row.querySelector('.live-status'); let raf = 0, txt = '';
+            return {
+                row, status(v) { st.textContent = v; },
+                set(t) { txt = t.replace(/```json[\s\S]*$/, '\n\n*…đang tạo thẻ tương tác*'); if (!raf) raf = requestAnimationFrame(() => { raf = 0; body.innerHTML = renderMd(txt); chat.scrollTop = chat.scrollHeight; }); }
+            };
+        }
+        function initGoogle() {
+            if (!GW_READY) return;
+            const t = setInterval(() => { if (window.google && google.accounts && google.accounts.id) { clearInterval(t); google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle }); renderAuth(); } }, 300);
+        }
+        async function onGoogle(resp) {
+            try {
+                const res = await fetch(GATEWAY_URL.replace(/\/$/, '') + '/auth/google', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: resp.credential }) });
+                if (!res.ok) { let d = res.status; try { d = (await res.json()).detail; } catch (e) {} throw new Error(d); }
+                const j = await res.json(); auth = { token: j.token, user: j.user, remaining: j.remaining };
+                LS.set('omni_auth', auth); renderAuth(); updateModeLabel(); pullSync();
+            } catch (e) { alert('Đăng nhập thất bại: ' + e.message); }
+        }
+        function renderAuth() {
+            const b = document.getElementById('auth-box'); if (!b) return;
+            if (auth) {
+                b.innerHTML = `<img src="${esc(auth.user.picture)}" referrerpolicy="no-referrer" class="w-6 h-6 rounded-full"><span class="hidden md:inline">${esc(auth.user.name)} · còn <b>${auth.remaining ?? '?'}</b> lượt hôm nay</span><span id="sync-ico" class="cursor-default" title="Đồng bộ tài khoản">☁️</span><button id="logout-btn" class="text-slate-500 hover:text-red-500">Đăng xuất</button>`;
+                document.getElementById('logout-btn').onclick = logout;
+            } else if (GW_READY) {
+                b.innerHTML = '<div id="g-btn"></div>';
+                if (window.google && google.accounts && google.accounts.id) google.accounts.id.renderButton(document.getElementById('g-btn'), { theme: 'outline', size: 'medium', text: 'signin_with', locale: 'vi' });
+            }
+        }
+        async function gatewayReply(s, text, file, image, prompt, hooks) {
+            if (!GW_READY) throw new Error('Gateway chưa được cấu hình (GATEWAY_URL / GOOGLE_CLIENT_ID) — chủ trang web cần thiết lập trước.');
+            if (!auth) throw new Error('Hãy đăng nhập Google ở góc trên bên phải để dùng AI miễn phí — không cần API key.');
+            if (image) throw new Error('Gửi ảnh chưa được hỗ trợ ở chế độ mặc định.');
+            let doc = '';
+            if (file) { if (!isTextFile(file)) throw new Error('Hiện chỉ đọc được file văn bản/code (txt, md, csv, py, ino...).'); doc = await file.text(); }
+            const history = s.messages.slice(-7, -1).map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.text || '' }));
+            const res = await fetch(GATEWAY_URL.replace(/\/$/, '') + '/v1/chat/stream', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token }, body: JSON.stringify({ prompt, history, doc, doc_name: file ? file.name : '', strict: appState.useRAG }) });
+            if (res.status === 401) { auth = null; LS.set('omni_auth', null); renderAuth(); updateModeLabel(); throw new Error('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.'); }
+            if (!res.ok) { let d = ''; try { d = (await res.json()).detail; } catch (e) {} throw new Error(d || 'Máy chủ lỗi ' + res.status); }
+            const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '', full = '', done = null;
+            while (true) {
+                const { value, done: end } = await reader.read(); if (end) break;
+                buf += dec.decode(value, { stream: true });
+                let i;
+                while ((i = buf.indexOf('\n\n')) >= 0) {
+                    const line = buf.slice(0, i).trim(); buf = buf.slice(i + 2);
+                    if (!line.startsWith('data:')) continue;
+                    let ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
+                    if (ev.t === 'delta') { full += ev.v; if (hooks) hooks.delta(full); }
+                    else if (ev.t === 'reset') { full = ''; if (hooks) hooks.delta(''); }
+                    else if (ev.t === 'status') { if (hooks) hooks.status(ev.v); }
+                    else if (ev.t === 'error') throw new Error(ev.v);
+                    else if (ev.t === 'done') done = ev;
+                }
+            }
+            if (!done && !full) throw new Error('Kết nối bị gián đoạn, hãy thử lại.');
+            if (auth && done && done.remaining != null) { auth.remaining = done.remaining; LS.set('omni_auth', auth); renderAuth(); }
+            return { ...extractCard(full), file: null, trace: done ? done.trace : 'kết nối bị gián đoạn — câu trả lời có thể chưa đầy đủ' };
+        }
+
+        async function handleSendMessage() {
+            if (appState.isGenerating) return;
+            const input = document.getElementById("user-input"), text = input.value.trim();
+            const file = appState.activeFile, image = appState.activeImage;
+            if (!text && !file && !image) return;
+            const s = curSession();
+            if (!s.messages.length) s.title = (text || (file && file.name) || 'Ảnh bài tập').slice(0, 40);
+            s.ts = Date.now();
+            appendMessage(text, 'user', { file, image });
+            input.value = ''; clearMedia('file'); clearMedia('image');
+            appState.isGenerating = true;
+            const loadingId = showTypingIndicator();
+            const hooks = { live: null, typing: true, clearTyping() { if (this.typing) { this.typing = false; removeTypingIndicator(loadingId); } }, delta(t) { this.clearTyping(); if (!this.live) this.live = createLive(); this.live.set(t); }, status(v) { if (this.live) this.live.status(v); } };
+            try {
+                const r = await getReply(s, text, file, image, hooks);
+                hooks.clearTyping(); if (hooks.live) hooks.live.row.remove();
+                appendMessage(r.text, 'ai', { card: r.card, generatedFile: r.file, trace: r.trace });
+            } catch (error) {
+                hooks.clearTyping(); if (hooks.live) hooks.live.row.remove();
+                appendMessage('⚠️ ' + error.message, 'ai', {}, false);
+                const rb = document.createElement('button'); rb.className = 'text-xs text-emerald-600 underline ml-4 mb-3'; rb.textContent = '↻ Điền lại câu hỏi để thử lại';
+                rb.onclick = () => { document.getElementById('user-input').value = text; rb.remove(); }; document.getElementById('chat-container').appendChild(rb);
+            } finally { appState.isGenerating = false; }
+        }
+
+        function appendMessage(text, sender, meta = {}, save = true) {
+            const chat = document.getElementById("chat-container"), row = document.createElement("div"), isUser = sender === 'user';
+            row.className = `flex ${isUser ? 'justify-end' : 'justify-start'} mb-4`;
+            let media = '';
+            if (meta.image) media += `<img src="${URL.createObjectURL(meta.image)}" class="max-w-xs rounded-xl mt-2 border border-slate-300 dark:border-slate-700"/>`;
+            else if (meta.hasImage) media += `<div class="text-xs opacity-80 mt-2">🖼️ Ảnh đính kèm</div>`;
+            const fname = meta.file ? meta.file.name : meta.fileName;
+            if (fname) media += `<div class="text-xs bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200 p-2 mt-2 rounded-lg border border-slate-200 dark:border-slate-600">📎 ${esc(fname)}</div>`;
+            if (meta.generatedFile) media += `<div class="mt-3 p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl flex justify-between items-center"><span class="text-sm font-medium text-emerald-800 dark:text-emerald-200">✨ ${esc(meta.generatedFile.name)}</span><a href="${esc(settings.backendUrl.replace(/\/$/, ''))}/download/${esc(meta.generatedFile.path)}" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold" download>Tải xuống</a></div>`;
+            if (isUser) {
+                row.innerHTML = `<div class="max-w-xl rounded-2xl p-4 bg-emerald-600 text-white shadow-sm"><div class="whitespace-pre-wrap leading-relaxed">${esc(text)}</div>${media}</div>`;
+            } else {
+                row.innerHTML = `<div class="max-w-2xl rounded-2xl p-4 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm border border-slate-200/80 dark:border-slate-700/80"><div class="font-semibold text-emerald-600 dark:text-emerald-400 mb-1 flex items-center gap-2"><i class="fa-solid fa-robot"></i> <b>Lumi AI</b></div><div class="md leading-relaxed">${renderMd(text)}</div>${media}<div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 mt-2">${meta.trace ? `<span>🧩 ${esc(meta.trace)}</span>` : ''}<button data-dl class="hover:text-emerald-500">⬇ Tải .md</button></div><div class="card-slot"></div></div>`;
+                if (meta.card) row.querySelector('.card-slot').appendChild(renderCard(meta.card));
+                enhanceCode(row);
+                row.querySelector('[data-dl]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })); a.download = 'lumi-' + Date.now() + '.md'; a.click(); };
+            }
+            chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
+            if (save) {
+                curSession().messages.push({ sender, text, card: meta.card || null, generatedFile: meta.generatedFile || null, fileName: fname || null, hasImage: !!(meta.image || meta.hasImage), trace: meta.trace || null });
+                LS.set('omni_sessions', appState.sessions); renderHistory();
+            }
+        }
+
+        function showTypingIndicator() {
+            const chatContainer = document.getElementById("chat-container");
+            const id = 'typing_' + Date.now();
+            const div = document.createElement("div");
+            div.id = id;
+            div.className = "flex justify-start mb-4";
+            div.innerHTML = `<div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-2xl p-4 animate-pulse flex items-center gap-2 text-sm">
+                <i class="fa-solid fa-spinner animate-spin text-emerald-500"></i> AI đang phân tích dữ liệu và kích hoạt RAG...
+            </div>`;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            return id;
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function createNewSession() {
+            appState.currentSessionId = 'session_' + Date.now();
+            document.getElementById("chat-container").innerHTML = '';
+            clearMedia('file'); clearMedia('image'); renderHistory();
+        }
+
+        window.triggerQuickAction = function(type) {
+            const t = {
+                summary: 'Hãy tóm tắt nội dung chính và cấu trúc của tài liệu đính kèm.',
+                quiz: 'Hãy tạo cho tôi 5 câu hỏi trắc nghiệm ôn tập kèm giải thích chi tiết.',
+                flashcard: 'Hãy tạo cho tôi 8 flashcard ôn tập (mặt trước: khái niệm, mặt sau: giải thích ngắn).',
+                code: 'Hãy kiểm tra lỗi và tối ưu hóa đoạn code này giúp tôi.',
+                mindmap: 'Hãy lập cấu trúc sơ đồ tư duy (Mindmap) dạng văn bản cho chủ đề học tập này.'
+            };
+            const input = document.getElementById("user-input"); input.value = t[type] || ''; input.focus();
+        }
+
+        // --- 6. Real-time WebSocket & Biểu đồ tiến độ (Chart.js) ---
+        let myChart = null;
+
+        function initLearningChart() {
+            const ctx = document.getElementById('learning-chart').getContext('2d');
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: weekData().labels,
+                    datasets: [{
+                        label: 'Phút học',
+                        data: weekData().values,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(200, 200, 200, 0.1)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateLearningChart(newData) {
+            if (myChart && newData) {
+                myChart.data.labels = newData.labels;
+                myChart.data.datasets[0].data = newData.values;
+                myChart.update();
+            }
+        }
+
+        function initWebSocket() {
+            if (settings.mode !== 'backend') return;
+            try {
+                const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                appState.wsConnection = new WebSocket(settings.backendUrl.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws/' + appState.currentSessionId);
+
+                appState.wsConnection.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'realtime_update') {
+                        const statusEl = document.getElementById('realtime-status');
+                        if(statusEl) statusEl.innerText = data.message;
+                    }
+                };
+            } catch(e) {
+                console.log("WebSocket running in offline/demo mode.");
+            }
+        }
+
+        function startStudyTimer() {
+            setInterval(() => {
+                appState.studySeconds++; if (appState.studySeconds % 30 === 0) saveStudyTime(); updateGoalBar();
+                const hrs = Math.floor(appState.studySeconds / 3600).toString().padStart(2, '0');
+                const mins = Math.floor((appState.studySeconds % 3600) / 60).toString().padStart(2, '0');
+                const secs = (appState.studySeconds % 60).toString().padStart(2, '0');
+                
+                const timerEl = document.getElementById('study-timer');
+                if(timerEl) timerEl.innerText = `${hrs}:${mins}:${secs}`;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
