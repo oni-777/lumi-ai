@@ -114,7 +114,7 @@ async def pipeline(b: ChatIn, email: str):
         yield {"t": "delta", "v": cache[key]}
         yield {"t": "done", "trace": "♻️ Kết quả có sẵn (không tốn lượt)", "remaining": remaining(email)}; return
     hist = [{"role": "assistant" if h.get("role") == "assistant" else "user", "content": str(h.get("content", ""))[:1500]} for h in b.history[-6:]]
-    sys = {"role": "system", "content": "Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ." + (" Chỉ dựa vào tài liệu đính kèm." if doc else "") + (" Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc." if b.strict else "")}
+    sys = {"role": "system", "content": "Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ. Viết công thức toán bằng LaTeX, đặt trong \\( ... \\) hoặc \\[ ... \\]." + (" Chỉ dựa vào tài liệu đính kèm." if doc else "") + (" Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc." if b.strict else "")}
     msgs = [sys, *hist, {"role": "user", "content": prompt + (f"\n\n[Tài liệu: {b.doc_name}]\n{doc}" if doc else "")}]
     trace, tokens, p, answer = [], 0, None, ""
     async with httpx.AsyncClient(timeout=60) as client:
@@ -190,7 +190,8 @@ async def put_sync(b: SyncIn, req: Request, u=Depends(user_from)):
 
 @app.delete("/v1/sync")
 async def del_sync(u=Depends(user_from)):
-    db.execute("DELETE FROM userdata WHERE email=?", (u["email"],)); db.commit(); return {"ok": True}
+    for t in ("userdata", "studylog", "profile"): db.execute(f"DELETE FROM {t} WHERE email=?", (u["email"],))
+    db.commit(); return {"ok": True}
 
 
 # ===== Thống kê cho admin (email nằm trong ADMIN_EMAILS) =====
@@ -200,3 +201,45 @@ async def admin_stats(u=Depends(user_from)):
     since = (datetime.now(timezone(timedelta(hours=7))) - timedelta(days=6)).strftime("%Y-%m-%d")
     days = [{"day": d, "users": n, "requests": r} for d, n, r in db.execute("SELECT day, COUNT(*), SUM(n) FROM usage WHERE day >= ? GROUP BY day ORDER BY day", (since,))]
     return {"days": days, "synced_users": db.execute("SELECT COUNT(*) FROM userdata").fetchone()[0], "providers_since_restart": dict(stats)}
+
+
+# ===== Bảng xếp hạng thời gian học (chỉ người đã bật tham gia mới hiển thị) =====
+VN = timezone(timedelta(hours=7))
+db.execute("CREATE TABLE IF NOT EXISTS studylog(email TEXT, day TEXT, sec INTEGER, ts INTEGER, PRIMARY KEY(email, day))")
+db.execute("CREATE TABLE IF NOT EXISTS profile(email TEXT PRIMARY KEY, nick TEXT, optin INTEGER)")
+class StudyIn(BaseModel): sec: int
+class ProfileIn(BaseModel):
+    nick: str = ""
+    optin: bool = False
+
+@app.put("/v1/study")
+async def put_study(b: StudyIn, u=Depends(user_from)):
+    email = u["email"]; throttle("study:" + email, 20)
+    now = int(time.time()); d = datetime.now(VN); since_midnight = d.hour * 3600 + d.minute * 60 + d.second
+    r = db.execute("SELECT sec, ts FROM studylog WHERE email=? AND day=?", (email, today())).fetchone()
+    old, last = r if r else (0, None)
+    # chống gian lận cơ bản: số giây không thể tăng nhanh hơn thời gian thật trôi qua
+    cap = since_midnight if last is None else min(since_midnight, old + (now - last) + 90)
+    new = max(old, min(max(b.sec, 0), cap))
+    db.execute("INSERT INTO studylog VALUES(?,?,?,?) ON CONFLICT(email, day) DO UPDATE SET sec=excluded.sec, ts=excluded.ts", (email, today(), new, now)); db.commit()
+    return {"sec": new}
+
+@app.post("/v1/profile")
+async def set_profile(b: ProfileIn, u=Depends(user_from)):
+    nick = re.sub(r"[\x00-\x1f<>]", "", b.nick).strip()[:20]
+    if b.optin and len(nick) < 2: raise HTTPException(400, "Biệt danh cần ít nhất 2 ký tự")
+    db.execute("INSERT INTO profile VALUES(?,?,?) ON CONFLICT(email) DO UPDATE SET nick=excluded.nick, optin=excluded.optin", (u["email"], nick, int(b.optin))); db.commit()
+    return {"ok": True}
+
+@app.get("/v1/leaderboard")
+async def leaderboard(period: str = "week", u=Depends(user_from)):
+    email = u["email"]; throttle("lb:" + email, 30)
+    d = datetime.now(VN); fmt = "%Y-%m-%d"
+    start = {"day": d.strftime(fmt), "week": (d - timedelta(days=d.weekday())).strftime(fmt), "month": d.strftime("%Y-%m-01"), "all": "0000-00-00"}.get(period)
+    if start is None: raise HTTPException(400, "period không hợp lệ")
+    q = "FROM studylog s JOIN profile p ON p.email=s.email AND p.optin=1 WHERE s.day>=? GROUP BY s.email"
+    rows = db.execute(f"SELECT p.nick, SUM(s.sec) t, s.email {q} HAVING t>0 ORDER BY t DESC LIMIT 20", (start,)).fetchall()
+    mine = db.execute("SELECT COALESCE(SUM(sec),0) FROM studylog WHERE email=? AND day>=?", (email, start)).fetchone()[0]
+    pr = db.execute("SELECT nick, optin FROM profile WHERE email=?", (email,)).fetchone() or ("", 0)
+    rank = db.execute(f"SELECT COUNT(*) FROM (SELECT SUM(s.sec) t {q} HAVING t>?)", (start, mine)).fetchone()[0] + 1 if pr[1] else None
+    return {"top": [{"nick": n, "sec": t, "me": e == email} for n, t, e in rows], "me": {"sec": mine, "rank": rank}, "profile": {"nick": pr[0], "optin": bool(pr[1])}}
