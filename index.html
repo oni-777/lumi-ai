@@ -39,6 +39,8 @@
             background: rgba(0,0,0,0.4);
         }
     </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
@@ -635,7 +637,13 @@
         const isTextFile = f => f.type.startsWith('text/') || /\.(txt|md|csv|json|py|js|ts|c|cpp|h|ino|java|html|css|xml|ya?ml|log)$/i.test(f.name);
 
         // ===== Markdown, code, flashcard & trắc nghiệm =====
-        const renderMd = t => (window.marked && window.DOMPurify) ? DOMPurify.sanitize(marked.parse(t || '')) : esc(t || '');
+        function renderMd(t) {
+            // Tách công thức toán ra trước khi chạy Markdown (Markdown sẽ làm hỏng \( \) ), rồi vẽ bằng KaTeX
+            const maths = [], re = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g;
+            const src = (t || '').split(/(```[\s\S]*?```)/g).map((p, i) => i % 2 ? p : p.replace(re, (m, a, b, c) => { maths.push({ tex: (a ?? b ?? c).trim(), display: c === undefined }); return '@@M' + (maths.length - 1) + '@@'; })).join('');
+            const html = (window.marked && window.DOMPurify) ? DOMPurify.sanitize(marked.parse(src)) : esc(src);
+            return html.replace(/@@M(\d+)@@/g, (m, i) => { const x = maths[+i]; if (!x) return m; try { return window.katex ? katex.renderToString(x.tex, { displayMode: x.display, throwOnError: false }) : esc(x.tex); } catch (e) { return esc(x.tex); } });
+        }
         function enhanceCode(root) {
             root.querySelectorAll('pre').forEach(pre => {
                 const code = pre.querySelector('code'); if (code && window.hljs) hljs.highlightElement(code);
@@ -745,7 +753,7 @@
             if (file) { if (!isTextFile(file)) throw new Error('Đa-AI chỉ đọc được file văn bản/code. PDF/Word cần chế độ Backend.'); doc = await file.text(); }
             const trace = []; let tokens = 0;
             const complex = !!file || text.length > 200 || /code|lỗi|tính|giải|chứng minh|bài tập|trắc nghiệm|quiz|flashcard|so sánh|tại sao|\d\s*[+\-*/^=]\s*\d/i.test(text);
-            const sys = { role: 'system', content: 'Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ.' + (doc ? ' Chỉ dựa vào tài liệu đính kèm.' : '') + (appState.useRAG ? ' Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc.' : '') };
+            const sys = { role: 'system', content: 'Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ. Viết công thức toán bằng LaTeX, đặt trong \\( ... \\) hoặc \\[ ... \\].' + (doc ? ' Chỉ dựa vào tài liệu đính kèm.' : '') + (appState.useRAG ? ' Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc.' : '') };
             const hist = s.messages.slice(-7, -1).map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: (m.text || '').slice(0, 1500) }));
             const msgs = [sys, ...hist, { role: 'user', content: prompt + (doc ? `\n\n[Tài liệu: ${file.name}]\n` + doc.slice(0, 12000) : '') }];
             const a = await tryRole('solver', msgs, 1500, trace);
@@ -839,7 +847,7 @@
             if (image) throw new Error('Chế độ này chưa hỗ trợ gửi ảnh.');
             let doc = '';
             if (file) { if (!isTextFile(file)) throw new Error('Hiện chỉ đọc được file văn bản/code (txt, md, csv, py, ino...).'); doc = (await file.text()).slice(0, 12000); }
-            const sys = 'Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ.' + (doc ? ' Chỉ dựa vào tài liệu đính kèm.' : '') + (appState.useRAG ? ' Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc.' : '');
+            const sys = 'Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ. Viết công thức toán bằng LaTeX, đặt trong \\( ... \\) hoặc \\[ ... \\].' + (doc ? ' Chỉ dựa vào tài liệu đính kèm.' : '') + (appState.useRAG ? ' Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc.' : '');
             const hist = s.messages.slice(-7, -1).map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: (m.text || '').slice(0, 1500) }));
             const msgs = [{ role: 'system', content: sys }, ...hist, { role: 'user', content: prompt + (doc ? `\n\n[Tài liệu: ${file.name}]\n` + doc : '') }];
             const out = x => { const c = x && x.message ? x.message.content : x; return typeof c === 'string' ? c : Array.isArray(c) ? (c[0] && c[0].text) || '' : (x && x.text) || String(x); };
