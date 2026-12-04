@@ -55,6 +55,7 @@
 .md pre code{background:none;padding:0}.md table{border-collapse:collapse;margin:.5rem 0}
 .md th,.md td{border:1px solid rgba(100,116,139,.4);padding:.25rem .5rem}.md a{color:#10b981;text-decoration:underline}
 :root{--ac-50:236 253 245;--ac-100:209 250 229;--ac-200:167 243 208;--ac-300:110 231 183;--ac-400:52 211 153;--ac-500:16 185 129;--ac-600:5 150 105;--ac-700:4 120 87;--ac-800:6 95 70;--ac-900:6 78 59;--ac-950:2 44 34;--panel:248 250 252;--panel-a:.55}html.dark{--panel:15 23 42}
+@media (min-width:768px){html.sb-collapsed #sidebar{display:none!important}}@media (min-width:1280px){html.tp-collapsed #tools-panel{display:none!important}}
 #bg-layer{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center}
 html.has-bg body{background:transparent!important}
 html.has-bg main{background:transparent!important}html.has-bg #tools-panel{background-color:rgb(var(--panel)/var(--panel-a))!important;backdrop-filter:blur(8px)}
@@ -121,6 +122,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         <!-- Chat Header -->
         <header class="h-16 border-b border-slate-200 dark:border-slate-800 px-3 md:px-6 flex items-center justify-between bg-white/50 dark:bg-slate-900/50 backdrop-blur">
             <button id="menu-btn" class="md:hidden text-slate-500 p-2 mr-1" title="Menu"><i class="fa-solid fa-bars"></i></button>
+            <button id="sb-toggle" class="hidden md:inline-flex text-slate-500 hover:text-emerald-500 p-2 rounded-lg" title="Thu gọn / mở thanh bên trái"></button>
             <div class="flex items-center gap-3">
                 <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span id="realtime-status" class="text-sm font-medium text-slate-600 dark:text-slate-300">AI Trợ lý sẵn sàng hỗ trợ 24/7</span>
@@ -129,6 +131,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
                 <span class="px-3 py-1 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-full font-medium text-xs border border-emerald-200 dark:border-emerald-800">
                     <i class="fa-solid fa-bolt mr-1"></i> Lumi v2.0
                 </span>
+                <button id="tp-toggle" class="hidden xl:inline-flex text-slate-500 hover:text-emerald-500 p-2 rounded-lg" title="Thu gọn / mở cột công cụ bên phải"></button>
                 <button id="tools-btn" class="xl:hidden text-slate-500 hover:text-emerald-500 p-2" title="Công cụ học tập">🍅</button>
                 <div id="auth-box" class="flex items-center gap-2 text-xs"></div>
                 <button id="settings-btn" class="text-slate-500 hover:text-emerald-500 p-2 rounded-lg" title="Cài đặt AI"><i class="fa-solid fa-gear"></i></button>
@@ -149,7 +152,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
                 <!-- Nút đính kèm File -->
                 <label class="p-2.5 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer transition rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-700" title="Tải lên tài liệu (PDF, Word, Code...)">
                     <i class="fa-solid fa-paperclip text-lg"></i>
-                    <input type="file" id="file-upload-input" class="hidden">
+                    <input accept=".pdf,.docx,.xlsx,.xls,.stl,.txt,.md,.csv,.json,.py,.js,.ts,.c,.cpp,.h,.ino,.java,.html,.css,.xml,.yml,.yaml,.log,.gcode,.scad,.svg,image/*" type="file" id="file-upload-input" class="hidden">
                 </label>
 
                 <!-- Nút đính kèm Ảnh -->
@@ -167,7 +170,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
                 </button>
             </div>
             <div class="text-center text-xs text-slate-400 mt-2">
-                Lumi AI có thể mắc sai sót — hãy đối chiếu với giáo trình, nhất là kiến thức quan trọng.
+                Lumi AI có thể mắc sai sót — hãy đối chiếu với giáo trình, nhất là kiến thức quan trọng. · <a href="#" id="terms-link" class="underline hover:text-emerald-500">Điều khoản &amp; quyền riêng tư</a>
             </div>
         </div>
     </main>
@@ -229,7 +232,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             <div class="font-bold text-base">Trước khi tiếp tục</div>
             <p>Để cung cấp AI miễn phí, Lumi AI dùng dịch vụ <b>Puter</b>. Bạn sẽ thấy một cửa sổ đăng nhập mang logo Puter (địa chỉ <b>puter.com</b>) — đây là bước bình thường, bạn có thể dùng tài khoản Google, Microsoft hoặc Apple.</p>
             <ul class="list-disc ml-5 text-slate-600 dark:text-slate-300 space-y-1"><li>Trang này không nhận mật khẩu của bạn.</li><li>Chi phí AI tính vào hạn mức tài khoản Puter của bạn, không tính cho Lumi.</li><li>Nội dung chat đi qua Puter để được xử lý.</li></ul>
-            <div class="flex justify-end gap-2 pt-1"><button id="pc-no" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700">Để sau</button><button id="pc-ok" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">Tiếp tục</button></div>
+            <div class="flex justify-end gap-2 pt-1"><button id="pc-terms" type="button" class="mr-auto text-xs underline text-emerald-600">Điều khoản &amp; quyền riêng tư</button><button id="pc-no" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700">Để sau</button><button id="pc-ok" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">Tiếp tục</button></div>
         </div>
     </div>
 
@@ -242,13 +245,15 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
 
     <div id="settings-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
         <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl p-5 shadow-2xl space-y-3 text-sm">
-            <div class="font-bold text-base">⚙️ Cài đặt AI</div>
-            <div class="space-y-2 pb-3 border-b border-slate-200 dark:border-slate-700">
+            <div class="font-bold text-base">⚙️ Cài đặt</div>
+            <div class="flex flex-wrap gap-1"><button data-tab="ai" class="px-3 py-1.5 rounded-lg text-xs bg-slate-200 dark:bg-slate-700">🤖 AI</button><button data-tab="theme" class="px-3 py-1.5 rounded-lg text-xs bg-slate-200 dark:bg-slate-700">🎨 Giao diện</button><button data-tab="account" class="px-3 py-1.5 rounded-lg text-xs bg-slate-200 dark:bg-slate-700">👤 Tài khoản &amp; dữ liệu</button><button data-tab="privacy" class="px-3 py-1.5 rounded-lg text-xs bg-slate-200 dark:bg-slate-700">🔒 Điều khoản &amp; riêng tư</button></div>
+            <div data-pane="theme" class="hidden space-y-2 pb-3">
                 <div class="font-semibold">🎨 Giao diện</div>
                 <div id="accent-list" class="flex gap-2"></div>
                 <div class="flex flex-wrap items-center gap-3"><label class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 cursor-pointer text-xs">🖼️ Chọn hình nền<input id="bg-file" type="file" accept="image/*" class="hidden"></label><button id="bg-clear" type="button" class="text-xs text-red-500 underline">Bỏ hình nền</button></div>
                 <label class="block text-xs text-slate-500">Độ đặc của các khung (thấp hơn = thấy rõ hình nền hơn)<input id="bg-alpha" type="range" min="0.1" max="1" step="0.05" class="w-full"></label>
             </div>
+            <div data-pane="ai" class="space-y-3">
             <label class="block">Chế độ<select id="set-mode" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><option value="puter">Miễn phí hoàn toàn — đăng nhập Puter (không cần máy chủ, không cần key)</option><option value="gateway">Mặc định — đăng nhập Google, không cần API key</option><option value="demo">Demo (chưa kết nối AI)</option><option value="openai">Nâng cao: dùng API key riêng (chuẩn OpenAI)</option><option value="multi">Nâng cao: nhiều API key riêng (Đa-AI)</option><option value="backend">Backend FastAPI</option></select></label>
             <div id="set-openai-box" class="space-y-2 hidden">
                 <label class="block">Nhà cung cấp (điền sẵn Base URL và model)<select id="set-preset" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></select></label>
@@ -272,7 +277,31 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
                 <p class="text-xs text-slate-500">Tên model miễn phí thay đổi thường xuyên — hãy kiểm tra lại trên trang của nhà cung cấp. Key lưu trong trình duyệt của bạn.</p>
             </div>
             <div id="set-backend-box" class="hidden"><label class="block">Địa chỉ backend (gọi POST /chat)<input id="set-backendUrl" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label></div>
-            <div class="flex justify-end gap-2 pt-2"><button id="set-stats" class="hidden text-xs text-emerald-600 underline">Thống kê (admin)</button><button id="set-wipe" class="mr-auto text-xs text-red-500 underline">Xóa dữ liệu trên máy chủ</button><button id="set-close" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700">Đóng</button><button id="set-save" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">Lưu</button></div>
+            </div>
+            <div data-pane="account" class="hidden space-y-3">
+                <div id="acct-info" class="text-sm text-slate-500"></div>
+                <button id="set-stats" class="hidden block text-xs text-emerald-600 underline">Thống kê (admin)</button>
+                <button id="set-wipe" type="button" class="block text-sm text-red-500 underline">Xóa dữ liệu đồng bộ trên máy chủ</button>
+                <button id="local-wipe" type="button" class="block text-sm text-red-500 underline">Xóa toàn bộ dữ liệu trên thiết bị này</button>
+                <p class="text-xs text-slate-500">Xóa dữ liệu trên thiết bị sẽ mất lịch sử chat, mục tiêu, lịch ôn, hình nền và cài đặt đã lưu ở trình duyệt này.</p>
+            </div>
+            <div data-pane="privacy" class="hidden space-y-3 text-sm leading-relaxed">
+                <div class="font-semibold">Quyền riêng tư</div>
+                <p><b>Dữ liệu lưu trên thiết bị của bạn.</b> Lịch sử chat, mục tiêu học, lịch ôn tập, thời gian học, cài đặt và hình nền được lưu trong trình duyệt. Xóa dữ liệu trình duyệt hoặc dùng nút trong tab "Tài khoản &amp; dữ liệu" để xóa.</p>
+                <p><b>Chế độ miễn phí (Puter).</b> Bạn đăng nhập trên cửa sổ của Puter (Google, Microsoft hoặc Apple). Lumi AI không nhận mật khẩu của bạn. Nội dung bạn gửi được chuyển tới Puter và nhà cung cấp model AI để tạo câu trả lời, và chi phí tính vào tài khoản Puter của bạn. Chính sách của Puter áp dụng cho phần này.</p>
+                <p><b>Chế độ máy chủ Lumi (nếu được bật).</b> Khi đăng nhập Google, máy chủ nhận email, tên và ảnh đại diện để xác thực và đếm lượt dùng. Nội dung chat được chuyển tới nhà cung cấp model để trả lời. Lịch sử chat, mục tiêu và lịch ôn có thể được đồng bộ lên máy chủ để dùng trên nhiều thiết bị. Bảng xếp hạng chỉ hiện biệt danh và thời gian học của bạn khi bạn tự bật tham gia. Bạn xóa dữ liệu trên máy chủ bất cứ lúc nào bằng nút trong tab "Tài khoản &amp; dữ liệu".</p>
+                <p><b>Chế độ dùng API key riêng (nâng cao).</b> Key lưu trong trình duyệt của bạn và nội dung chat được gửi thẳng tới nhà cung cấp bạn chọn.</p>
+                <p><b>Lưu ý.</b> Đừng gửi mật khẩu, số thẻ, số giấy tờ tùy thân hay thông tin nhạy cảm khác vào khung chat.</p>
+                <div class="font-semibold pt-2">Điều khoản sử dụng</div>
+                <ul class="list-disc ml-5 space-y-1">
+                    <li>Lumi AI là công cụ hỗ trợ học tập. Câu trả lời do AI tạo ra có thể sai hoặc thiếu; hãy đối chiếu với giáo trình, giáo viên hoặc chuyên gia trước khi dùng cho việc quan trọng.</li>
+                    <li>Dịch vụ được cung cấp "nguyên trạng", có thể gián đoạn hoặc thay đổi mà không báo trước. Trong phạm vi pháp luật cho phép, chủ trang web không chịu trách nhiệm về quyết định dựa trên câu trả lời của AI.</li>
+                    <li>Bạn không dùng dịch vụ vào mục đích trái pháp luật, lạm dụng hệ thống hoặc gây hại cho người khác. Biệt danh trên bảng xếp hạng không được xúc phạm; biệt danh vi phạm có thể bị xóa.</li>
+                    <li>Nếu bạn chưa đủ 18 tuổi, hãy dùng dịch vụ khi có sự đồng ý của phụ huynh hoặc người giám hộ.</li>
+                </ul>
+                <p class="text-slate-500">Liên hệ: <span id="contact-line"></span></p>
+            </div>
+            <div class="flex justify-end gap-2 pt-2"><button id="set-close" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700">Đóng</button><button id="set-save" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">Lưu</button></div>
         </div>
     </div>
 
@@ -455,6 +484,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         // === CẤU HÌNH CHO CHỦ TRANG WEB: điền 2 giá trị này sau khi triển khai thư mục gateway/ ===
         const GATEWAY_URL = 'https://YOUR-GATEWAY.example.com';
         const GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+        const CONTACT_EMAIL = '';  // email liên hệ hiển thị trong mục Điều khoản & quyền riêng tư
         const GW_READY = !/YOUR[-_]/.test(GATEWAY_URL + GOOGLE_CLIENT_ID);
         let auth = LS.get('omni_auth', null);
         let settings = { providers: [], puterModel: 'openai/gpt-5.4-nano', puterChecker: 'google/gemini-2.5-flash', mode: GW_READY ? 'gateway' : 'puter', baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-4o-mini', backendUrl: API_BASE_URL };
@@ -488,7 +518,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             renderHistory(); initPomodoro(); initGoal(); initReviews(); updateModeLabel(); renderAuth(); initGoogle();
             window.addEventListener('beforeunload', saveStudyTime);
             document.getElementById('settings-btn').onclick = openSettings;
-            applyTheme(); initThemeUI(); initStudyModal();
+            applyTheme(); initThemeUI(); initStudyModal(); initSettingsTabs(); initCollapse();
             const sb = document.getElementById('sidebar'), tp = document.getElementById('tools-panel');
             const closeSb = () => { sb.classList.add('hidden'); sb.classList.remove('flex'); };
             document.getElementById('menu-btn').onclick = () => { sb.classList.toggle('hidden'); sb.classList.toggle('flex', !sb.classList.contains('hidden')); };
@@ -566,6 +596,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             const dev = LS.get('omni_dev', false);
             [...document.getElementById('set-mode').options].forEach(o => { o.hidden = o.disabled = ['demo', 'openai', 'multi', 'backend'].includes(o.value) && !dev; });
             document.getElementById('set-stats').classList.toggle('hidden', !(dev && auth && auth.user.admin));
+            showSettingsTab(settingsTab);
             const m = document.getElementById('settings-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
         function closeSettings() { const m = document.getElementById('settings-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
@@ -662,7 +693,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             const b = document.getElementById(type === 'image' ? 'preview-img-box' : 'preview-file-box'); if (b) b.parentElement === document.getElementById('preview-container') ? b.remove() : b.parentElement.remove();
             document.getElementById(type === 'image' ? 'image-upload-input' : 'file-upload-input').value = '';
         };
-        const isTextFile = f => f.type.startsWith('text/') || /\.(txt|md|csv|json|py|js|ts|c|cpp|h|ino|java|html|css|xml|ya?ml|log)$/i.test(f.name);
+        const isTextFile = f => f.type.startsWith('text/') || /\.(txt|md|csv|tsv|json|py|js|ts|c|cpp|h|hpp|ino|java|html|css|xml|ya?ml|log|ini|cfg|toml|sh|sql|tex|gcode|scad|svg|m|r|rs|go|php|cs|kt|swift|lua|v|sv|vhd)$/i.test(f.name);
 
         // ===== Markdown, code, flashcard & trắc nghiệm =====
         function renderMd(t) {
@@ -778,7 +809,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             const cacheKey = prompt + '|' + (file ? file.name + file.size : '');
             if (replyCache.has(cacheKey)) return { ...replyCache.get(cacheKey), trace: '♻️ Dùng lại kết quả đã có (0 token)' };
             let doc = '';
-            if (file) { if (!isTextFile(file)) throw new Error('Đa-AI chỉ đọc được file văn bản/code. PDF/Word cần chế độ Backend.'); doc = await file.text(); }
+            if (file) doc = await readDoc(file);
             const trace = []; let tokens = 0;
             const complex = !!file || text.length > 200 || /code|lỗi|tính|giải|chứng minh|bài tập|trắc nghiệm|quiz|flashcard|so sánh|tại sao|\d\s*[+\-*/^=]\s*\d/i.test(text);
             const sys = { role: 'system', content: 'Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ. Viết công thức toán bằng LaTeX, đặt trong \\( ... \\) hoặc \\[ ... \\].' + (doc ? ' Chỉ dựa vào tài liệu đính kèm.' : '') + (appState.useRAG ? ' Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc.' : '') };
@@ -872,19 +903,21 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             if (location.protocol === 'file:') throw new Error('Chế độ Puter cần chạy trang qua địa chỉ web, không mở trực tiếp file. Hãy chạy máy chủ cục bộ (python3 -m http.server 8000 rồi mở http://localhost:8000/webhoctap.html) hoặc đưa lên GitHub Pages.');
             if (!window.puter) throw new Error('Không tải được Puter.js — kiểm tra kết nối mạng hoặc trình chặn quảng cáo.');
             if (!(await askPuterConsent())) throw new Error('Bạn đã chọn để sau. Chế độ miễn phí cần đăng nhập Puter để dùng AI.');
-            if (image) throw new Error('Chế độ này chưa hỗ trợ gửi ảnh.');
+            let imgUrl = ''; if (image) imgUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(image); });
             let doc = '';
-            if (file) { if (!isTextFile(file)) throw new Error('Hiện chỉ đọc được file văn bản/code (txt, md, csv, py, ino...).'); doc = (await file.text()).slice(0, 12000); }
+            if (file) doc = (await readDoc(file)).slice(0, 12000);
             const sys = 'Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ. Viết công thức toán bằng LaTeX, đặt trong \\( ... \\) hoặc \\[ ... \\].' + (doc ? ' Chỉ dựa vào tài liệu đính kèm.' : '') + (appState.useRAG ? ' Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc.' : '');
             const hist = s.messages.slice(-7, -1).map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: (m.text || '').slice(0, 1500) }));
             const msgs = [{ role: 'system', content: sys }, ...hist, { role: 'user', content: prompt + (doc ? `\n\n[Tài liệu: ${file.name}]\n` + doc : '') }];
             const out = x => { const c = x && x.message ? x.message.content : x; return typeof c === 'string' ? c : Array.isArray(c) ? (c[0] && c[0].text) || '' : (x && x.text) || String(x); };
-            const run = async (messages, model) => { const r = await puter.ai.chat(messages, { model, stream: true }); let t = ''; for await (const part of r) { if (part && part.text) { t += part.text; hooks.delta(t); } } return t; };
+            const run = async (messages, model, img) => { const r = img ? await puter.ai.chat((text || 'Hãy mô tả và giải bài tập trong ảnh này.') + (appState.useRAG ? '\n(Không bịa đặt; nếu không chắc hãy nói rõ.)' : ''), img, { model, stream: true }) : await puter.ai.chat(messages, { model, stream: true }); let t = ''; for await (const part of r) { if (part && part.text) { t += part.text; hooks.delta(t); } } return t; };
             const M = settings.puterModel, C = settings.puterChecker, trace = [`${M} giải đáp`];
             try {
-                let answer = await run(msgs, M);
+                let answer;
+                try { answer = await run(msgs, M, imgUrl); }
+                catch (e) { if (!imgUrl || !C || C === M) throw e; trace.push(`${M} không đọc được ảnh`); answer = await run(msgs, C, imgUrl); trace[trace.length - 1] += ` → ${C} đọc ảnh`; }
                 const complex = !!doc || text.length > 200 || /code|lỗi|tính|giải|chứng minh|bài tập|trắc nghiệm|quiz|flashcard|so sánh|tại sao|\d\s*[+\-*/^=]\s*\d/i.test(text);
-                if (complex && C && C !== M) {
+                if (complex && !imgUrl && C && C !== M) {
                     hooks.status('Đang kiểm tra chéo…');
                     const r = await puter.ai.chat([{ role: 'system', content: 'Bạn là người kiểm tra. Chỉ trả JSON: {"ok":true|false,"issues":["..."]}. ok=false chỉ khi có lỗi sự thật, tính toán hoặc code rõ ràng; bỏ qua văn phong.' }, { role: 'user', content: `Câu hỏi: ${text.slice(0, 1500)}\n${doc ? 'Tài liệu (trích): ' + doc.slice(0, 3000) + '\n' : ''}Câu trả lời cần kiểm tra:\n${answer}` }], { model: C });
                     let v = null; try { v = JSON.parse(out(r).match(/\{[\s\S]*\}/)[0]); } catch (e) {}
@@ -983,6 +1016,102 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             document.getElementById('tab-hist').onclick = () => showTab('hist'); document.getElementById('tab-rank').onclick = () => showTab('rank');
         }
 
+        // ===== Cài đặt dạng tab, thu gọn hai bên, tải xuống, đọc PDF/Word =====
+        let settingsTab = 'ai';
+        function showSettingsTab(t) {
+            settingsTab = t;
+            document.querySelectorAll('#settings-modal [data-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== t));
+            document.querySelectorAll('#settings-modal [data-tab]').forEach(b => b.className = 'px-3 py-1.5 rounded-lg text-xs ' + (b.dataset.tab === t ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700'));
+            if (t === 'account') document.getElementById('acct-info').innerHTML = auth ? `Đã đăng nhập: <b>${esc(auth.user.name)}</b> (${esc(auth.user.email || '')})` : 'Bạn chưa đăng nhập tài khoản Lumi (chế độ Puter dùng tài khoản Puter của bạn).';
+        }
+        function initSettingsTabs() {
+            document.querySelectorAll('#settings-modal [data-tab]').forEach(b => b.onclick = () => showSettingsTab(b.dataset.tab));
+            document.getElementById('contact-line').textContent = CONTACT_EMAIL || '[chủ trang chưa cập nhật email liên hệ]';
+            const openTerms = e => { if (e) e.preventDefault(); settingsTab = 'privacy'; openSettings(); };
+            document.getElementById('terms-link').onclick = openTerms; document.getElementById('pc-terms').onclick = openTerms;
+            document.getElementById('local-wipe').onclick = () => {
+                if (!confirm('Xóa toàn bộ dữ liệu Lumi AI đã lưu trên thiết bị này (lịch sử chat, mục tiêu, lịch ôn, hình nền, cài đặt)?')) return;
+                Object.keys(localStorage).filter(k => k.startsWith('omni_')).forEach(k => localStorage.removeItem(k)); location.reload();
+            };
+        }
+        function initCollapse() {
+            const r = document.documentElement, st = () => LS.get('omni_collapse', {});
+            const apply = () => {
+                const c = st(); r.classList.toggle('sb-collapsed', !!c.sb); r.classList.toggle('tp-collapsed', !!c.tp);
+                document.getElementById('sb-toggle').innerHTML = `<i class="fa-solid fa-chevron-${c.sb ? 'right' : 'left'}"></i>`;
+                document.getElementById('tp-toggle').innerHTML = `<i class="fa-solid fa-chevron-${c.tp ? 'left' : 'right'}"></i>`;
+                setTimeout(() => { if (typeof myChart !== 'undefined' && myChart) myChart.resize(); }, 60);
+            };
+            document.getElementById('sb-toggle').onclick = () => { LS.set('omni_collapse', { ...st(), sb: !st().sb }); apply(); };
+            document.getElementById('tp-toggle').onclick = () => { LS.set('omni_collapse', { ...st(), tp: !st().tp }); apply(); };
+            apply();
+        }
+        const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('Không tải được thư viện đọc file — kiểm tra kết nối mạng.')); document.head.appendChild(el); });
+        async function readStl(file) {
+            const buf = await file.arrayBuffer(), dv = new DataView(buf);
+            const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity]; let n = 0, vol = 0, area = 0;
+            const add = (a, b, c) => {
+                n++;
+                for (const p of [a, b, c]) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], p[k]); mx[k] = Math.max(mx[k], p[k]); }
+                vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+                const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+                area += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
+            };
+            const binary = buf.byteLength >= 84 && 84 + dv.getUint32(80, true) * 50 === buf.byteLength;
+            if (binary) {
+                const cnt = dv.getUint32(80, true); if (cnt > 3000000) throw new Error('File STL quá lớn để đọc trong trình duyệt.');
+                const vt = (o) => [dv.getFloat32(o, true), dv.getFloat32(o + 4, true), dv.getFloat32(o + 8, true)];
+                for (let i = 0; i < cnt; i++) { const o = 84 + i * 50 + 12; add(vt(o), vt(o + 12), vt(o + 24)); }
+            } else {
+                const t = new TextDecoder().decode(buf), re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g; let m; const vs = [];
+                while ((m = re.exec(t))) vs.push([+m[1], +m[2], +m[3]]);
+                for (let i = 0; i + 2 < vs.length; i += 3) add(vs[i], vs[i + 1], vs[i + 2]);
+            }
+            if (!n) throw new Error('Không đọc được hình học từ file STL này.');
+            const f = x => x.toFixed(2), d = mx.map((v, k) => v - mn[k]);
+            return `[Tóm tắt hình học file STL "${file.name}" — đơn vị thường là mm nhưng không chắc chắn]\n- Dạng file: ${binary ? 'nhị phân' : 'văn bản (ASCII)'}\n- Số tam giác: ${n}\n- Kích thước bao (X × Y × Z): ${f(d[0])} × ${f(d[1])} × ${f(d[2])}\n- Khoảng tọa độ: X ${f(mn[0])}..${f(mx[0])}, Y ${f(mn[1])}..${f(mx[1])}, Z ${f(mn[2])}..${f(mx[2])}\n- Thể tích ước tính: ${f(Math.abs(vol))} (đơn vị³)\n- Diện tích bề mặt ước tính: ${f(area)} (đơn vị²)\nLưu ý: AI chỉ nhận số liệu tóm tắt này, không nhìn thấy hình dạng 3D.`;
+        }
+        async function readDoc(file) {
+            const n = file.name.toLowerCase();
+            if (isTextFile(file)) return file.text();
+            if (n.endsWith('.pdf')) {
+                if (!window.pdfjsLib) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise; let out = '';
+                for (let i = 1; i <= pdf.numPages && out.length < 30000; i++) { const tc = await (await pdf.getPage(i)).getTextContent(); out += tc.items.map(x => x.str).join(' ') + '\n'; }
+                if (!out.trim()) throw new Error('PDF này không có chữ để đọc (có thể là bản scan hoặc ảnh).');
+                return out;
+            }
+            if (n.endsWith('.docx')) {
+                if (!window.mammoth) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+                return (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
+            }
+            if (n.endsWith('.stl')) return readStl(file);
+            if (/\.(xlsx|xls|ods)$/.test(n)) {
+                if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+                const wb = XLSX.read(await file.arrayBuffer());
+                return wb.SheetNames.map(nm => `## Sheet: ${nm}\n` + XLSX.utils.sheet_to_csv(wb.Sheets[nm])).join('\n\n');
+            }
+            throw new Error('Định dạng này chưa đọc được. Hỗ trợ: ảnh, PDF, Word (.docx), Excel, STL (tóm tắt số liệu), văn bản và code.');
+        }
+        function exportAnswer(fmt, text) {
+            if (!fmt) return;
+            const stamp = 'lumi-' + Date.now();
+            const save = (blob, ext) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = stamp + ext; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+            if (fmt === 'md') return save(new Blob([text], { type: 'text/markdown' }), '.md');
+            if (fmt === 'txt') return save(new Blob([text.replace(/```\w*\n?/g, '')], { type: 'text/plain' }), '.txt');
+            const box = document.createElement('div'); box.innerHTML = renderMd(text);
+            if (fmt === 'doc') {
+                box.querySelectorAll('.katex').forEach(k => { const a = k.querySelector('annotation'), i = document.createElement('i'); i.textContent = a ? a.textContent : k.textContent; k.replaceWith(i); });
+                const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Lumi AI</title></head><body style="font-family:Calibri,sans-serif">${box.innerHTML}</body></html>`;
+                return save(new Blob(['\ufeff', html], { type: 'application/msword' }), '.doc');
+            }
+            const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0'; document.body.appendChild(f);
+            f.contentDocument.write(`<html><head><meta charset="utf-8"><title>Lumi AI</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"><style>body{font-family:sans-serif;line-height:1.5;padding:24px}pre{background:#f1f5f9;padding:8px;white-space:pre-wrap}code{font-family:monospace}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 8px}</style></head><body>${box.innerHTML}</body></html>`);
+            f.contentDocument.close();
+            setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 3000); }, 700);
+        }
+
         function createLive() {
             const chat = document.getElementById('chat-container'), row = document.createElement('div');
             row.className = 'flex justify-start mb-4';
@@ -1021,7 +1150,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             if (!auth) throw new Error('Hãy đăng nhập Google ở góc trên bên phải để dùng AI miễn phí — không cần API key.');
             if (image) throw new Error('Gửi ảnh chưa được hỗ trợ ở chế độ mặc định.');
             let doc = '';
-            if (file) { if (!isTextFile(file)) throw new Error('Hiện chỉ đọc được file văn bản/code (txt, md, csv, py, ino...).'); doc = await file.text(); }
+            if (file) doc = await readDoc(file);
             const history = s.messages.slice(-7, -1).map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.text || '' }));
             const res = await fetch(GATEWAY_URL.replace(/\/$/, '') + '/v1/chat/stream', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token }, body: JSON.stringify({ prompt, history, doc, doc_name: file ? file.name : '', strict: appState.useRAG }) });
             if (res.status === 401) { auth = null; LS.set('omni_auth', null); renderAuth(); updateModeLabel(); throw new Error('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.'); }
@@ -1050,7 +1179,8 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         async function handleSendMessage() {
             if (appState.isGenerating) return;
             const input = document.getElementById("user-input"), text = input.value.trim();
-            const file = appState.activeFile, image = appState.activeImage;
+            let file = appState.activeFile, image = appState.activeImage;
+            if (file && file.type.startsWith('image/') && !image) { image = file; file = null; }
             if (!text && !file && !image) return;
             const s = curSession();
             if (!s.messages.length) s.title = (text || (file && file.name) || 'Ảnh bài tập').slice(0, 40);
@@ -1084,10 +1214,10 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             if (isUser) {
                 row.innerHTML = `<div class="max-w-xl rounded-2xl p-4 bg-emerald-600 text-white shadow-sm"><div class="whitespace-pre-wrap leading-relaxed">${esc(text)}</div>${media}</div>`;
             } else {
-                row.innerHTML = `<div class="max-w-2xl rounded-2xl p-4 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm border border-slate-200/80 dark:border-slate-700/80"><div class="font-semibold text-emerald-600 dark:text-emerald-400 mb-1 flex items-center gap-2"><i class="fa-solid fa-robot"></i> <b>Lumi AI</b></div><div class="md leading-relaxed">${renderMd(text)}</div>${media}<div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 mt-2">${meta.trace ? `<span>🧩 ${esc(meta.trace)}</span>` : ''}<button data-dl class="hover:text-emerald-500">⬇ Tải .md</button></div><div class="card-slot"></div></div>`;
+                row.innerHTML = `<div class="max-w-2xl rounded-2xl p-4 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm border border-slate-200/80 dark:border-slate-700/80"><div class="font-semibold text-emerald-600 dark:text-emerald-400 mb-1 flex items-center gap-2"><i class="fa-solid fa-robot"></i> <b>Lumi AI</b></div><div class="md leading-relaxed">${renderMd(text)}</div>${media}<div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 mt-2">${meta.trace ? `<span>🧩 ${esc(meta.trace)}</span>` : ''}<select data-dl class="bg-transparent text-xs text-slate-400 hover:text-emerald-500 cursor-pointer"><option value="">⬇ Tải xuống</option><option value="pdf">PDF</option><option value="doc">Word (.doc)</option><option value="txt">Văn bản (.txt)</option><option value="md">Markdown (.md)</option></select></div><div class="card-slot"></div></div>`;
                 if (meta.card) row.querySelector('.card-slot').appendChild(renderCard(meta.card));
                 enhanceCode(row);
-                row.querySelector('[data-dl]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })); a.download = 'lumi-' + Date.now() + '.md'; a.click(); };
+                row.querySelector('[data-dl]').onchange = e => { exportAnswer(e.target.value, text); e.target.value = ''; };
             }
             chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
             if (save) {
