@@ -336,10 +336,13 @@ button,a,label,select{touch-action:manipulation}
                 <label class="block">Model xem ảnh<input id="set-puterVision" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
                 <label class="block">Model chất lượng (dùng khi bật "🎯 Chất lượng")<input id="set-puterQuality" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
                 <label class="block">Model tìm web (khi bật "🌐 Tìm web")<input id="set-puterSearch" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
-                <details class="text-xs text-slate-500"><summary class="cursor-pointer">Lời dặn riêng cho từng vai (nâng cao)</summary><div class="space-y-2 mt-2">
-                    <label class="block">Thêm cho model trả lời<textarea id="set-puterPromptSolver" rows="2" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea></label>
-                    <label class="block">Thêm cho model kiểm tra chéo<textarea id="set-puterPromptChecker" rows="2" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea></label>
-                    <label class="block">Thêm cho model xem ảnh<textarea id="set-puterPromptVision" rows="2" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea></label>
+                <details class="text-xs text-slate-500"><summary class="cursor-pointer">Lời dặn (prompt) — nâng cao</summary><div class="space-y-2 mt-2">
+                    <p>Lumi đã có sẵn lời dặn tối ưu cho việc học và cho từng model, bạn không cần viết gì. Nếu muốn, hãy <b>viết thêm</b> ở dưới: phần viết thêm được nối vào lời dặn mặc định.</p>
+                    <label class="block">Lời dặn mặc định (chỉ xem)<textarea id="set-defaultPrompt" rows="5" readonly class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea></label>
+                    <label class="block">Viết thêm cho model trả lời<textarea id="set-puterPromptSolver" rows="2" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea></label>
+                    <label class="block">Viết thêm cho model kiểm tra chéo<textarea id="set-puterPromptChecker" rows="2" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea></label>
+                    <label class="block">Viết thêm cho model xem ảnh<textarea id="set-puterPromptVision" rows="2" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea></label>
+                    <div class="flex flex-wrap gap-4"><button id="set-resetPrompts" type="button" class="underline text-red-500">Đặt lại lời dặn về mặc định</button><button id="set-resetModels" type="button" class="underline text-red-500">Đặt lại model về mặc định</button></div>
                 </div></details>
             </div>
             <div id="set-multi-box" class="space-y-2 hidden">
@@ -698,6 +701,7 @@ button,a,label,select{touch-action:manipulation}
             [...document.getElementById('set-mode').options].forEach(o => { o.hidden = o.disabled = (['demo', 'openai', 'multi', 'backend'].includes(o.value) && !dev) || (o.value === 'gateway' && !GW_READY); });
             document.getElementById('set-stats').classList.toggle('hidden', !(dev && auth && auth.user.admin));
             showSettingsTab(settingsTab);
+            document.getElementById('set-defaultPrompt').value = BASE_PROMPT + '\n\n' + Object.entries(MODES).filter(([k, v]) => v).map(([k, v]) => '[Chế độ ' + k + '] ' + v).join('\n');
             const m = document.getElementById('settings-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
         function closeSettings() { const m = document.getElementById('settings-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
@@ -736,6 +740,7 @@ button,a,label,select{touch-action:manipulation}
             const loadCfg = () => { fI.value = pomoCfg().f; bI.value = pomoCfg().b; };
             const saveCfg = () => { LS.set('omni_pomocfg', { f: Math.min(180, Math.max(1, +fI.value || 25)), b: Math.min(60, Math.max(1, +bI.value || 5)) }); loadCfg(); if (!pomo.timer) { pomo.left = (pomo.focus ? pomoCfg().f : pomoCfg().b) * 60; pomoRender(); } };
             fI.onchange = bI.onchange = saveCfg; loadCfg();
+            window.reloadPomoCfg = () => { loadCfg(); if (!pomo.timer) { pomo.left = (pomo.focus ? pomoCfg().f : pomoCfg().b) * 60; pomoRender(); } };
             pomoRender();
         }
         function updateGoalBar() {
@@ -944,18 +949,20 @@ button,a,label,select{touch-action:manipulation}
         // ===== Gateway: đăng nhập Google, không cần API key =====
         // ===== Đồng bộ theo tài khoản =====
         let pushTimer = 0, applying = false, lastPull = 0;
-        const SYNCED = ['omni_sessions', 'omni_reviews', 'omni_goal', 'omni_days', 'omni_deleted'];
+        const SYNCED = ['omni_sessions', 'omni_reviews', 'omni_goal', 'omni_days', 'omni_deleted', 'omni_pomocfg', 'omni_pomodays', 'omni_theme', 'omni_settings'];
+        const LWWK = ['omni_reviews', 'omni_goal', 'omni_pomocfg', 'omni_theme', 'omni_settings'];
+        const PREF_KEYS = ['puterModel', 'puterChecker', 'puterVision', 'puterQuality', 'puterSearch', 'puterPromptSolver', 'puterPromptChecker', 'puterPromptVision', 'quality', 'webSearch', 'studyMode'];
         const gw = path => GATEWAY_URL.replace(/\/$/, '') + path;
-        function touch(k) { if (applying || (k !== 'omni_reviews' && k !== 'omni_goal')) return; const m = LS.get('omni_meta', {}); m[k] = Date.now(); localStorage.setItem(nsKey('omni_meta'), JSON.stringify(m)); }
+        function touch(k) { if (applying || !LWWK.includes(k)) return; const m = LS.get('omni_meta', {}); m[k] = Date.now(); localStorage.setItem(nsKey('omni_meta'), JSON.stringify(m)); }
         function schedulePush(k) { if (applying || !SYNCED.includes(k) || !syncKind()) return; clearTimeout(pushTimer); pushTimer = setTimeout(pushSync, 3000); }
         function setSyncStatus(t, ok) { const e = document.getElementById('sync-ico'); if (e) { e.title = t; e.style.opacity = ok ? 1 : 0.4; } acct.sync = ok; renderAcct(); }
-        const collectLocal = () => ({ sessions: LS.get('omni_sessions', {}), reviews: LS.get('omni_reviews', []), goal: LS.get('omni_goal', 120), days: LS.get('omni_days', {}), deleted: LS.get('omni_deleted', {}), meta: LS.get('omni_meta', {}) });
+        const collectLocal = () => ({ sessions: LS.get('omni_sessions', {}), reviews: LS.get('omni_reviews', []), goal: LS.get('omni_goal', 120), days: LS.get('omni_days', {}), deleted: LS.get('omni_deleted', {}), meta: LS.get('omni_meta', {}), pomocfg: LS.get('omni_pomocfg', {}), pomodays: LS.get('omni_pomodays', {}), theme: LS.get('omni_theme', {}), prefs: Object.fromEntries(PREF_KEYS.filter(k => settings[k] !== undefined).map(k => [k, settings[k]])) });
         const syncKind = () => (settings.mode === 'puter' && settings.syncOn !== false && acct.name && window.puter && ACTIVE === 'p_' + acct.name.replace(/\W/g, '_')) ? 'puter' : (auth && GW_READY) ? 'gateway' : null;
         async function syncGet() {
             if (syncKind() === 'puter') {
-                const keys = (await puter.kv.list()) || [], meta = await puter.kv.get('meta'), sessions = {};
+                const keys = (await puter.kv.list()) || [], meta = await puter.kv.get('meta'), theme = await puter.kv.get('theme'), sessions = {};
                 await Promise.all(keys.map(String).filter(k => k.startsWith('s:')).slice(0, 80).map(async k => { const v = await puter.kv.get(k); if (v) sessions[k.slice(2)] = v; }));
-                return (meta || Object.keys(sessions).length) ? { ...(meta || {}), sessions } : null;
+                return (meta || Object.keys(sessions).length) ? { ...(meta || {}), theme: theme || {}, sessions } : null;
             }
             const res = await fetch(gw('/v1/sync'), { headers: { 'Authorization': 'Bearer ' + auth.token } });
             if (!res.ok) throw new Error('sync ' + res.status);
@@ -963,14 +970,16 @@ button,a,label,select{touch-action:manipulation}
         }
         async function syncPut(d) {
             if (syncKind() === 'puter') {
-                const size = v => new Blob([JSON.stringify(v)]).size;
-                const items = [{ key: 'meta', value: { reviews: d.reviews, goal: d.goal, days: d.days, deleted: d.deleted, meta: d.meta } }];
+                const size = v => new Blob([JSON.stringify(v)]).size, theme = { ...d.theme };
+                if (size(theme) > 380000) delete theme.bg;
+                const items = [{ key: 'meta', value: { reviews: d.reviews, goal: d.goal, days: d.days, deleted: d.deleted, meta: d.meta, pomocfg: d.pomocfg, pomodays: d.pomodays, prefs: d.prefs } }, { key: 'theme', value: theme }];
                 for (const [id, ss] of Object.entries(d.sessions)) { const c = { ...ss, messages: [...ss.messages] }; while (size(c) > 380000 && c.messages.length > 2) c.messages.shift(); items.push({ key: 's:' + id, value: c }); }
                 for (let i = 0; i < items.length; i += 20) await puter.kv.set(items.slice(i, i + 20));
                 await Promise.all(Object.keys(d.deleted).slice(0, 50).map(id => Promise.resolve(puter.kv.del('s:' + id)).catch(() => {})));
                 return true;
             }
-            const r = await fetch(gw('/v1/sync'), { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token }, body: JSON.stringify({ data: d }) });
+            const g = { ...d, theme: { ...d.theme, bg: undefined } };
+            const r = await fetch(gw('/v1/sync'), { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token }, body: JSON.stringify({ data: g }) });
             return r.ok;
         }
         async function pushSync() {
@@ -980,14 +989,20 @@ button,a,label,select{touch-action:manipulation}
             if (syncKind() === 'gateway') while (JSON.stringify(d).length > 900000 && Object.keys(d.sessions).length > 1) delete d.sessions[Object.keys(d.sessions).sort(byTs)[0]];
             try { const ok = await syncPut(d); setSyncStatus(ok ? 'Đã đồng bộ' : 'Chưa đồng bộ được', ok); } catch (e) { setSyncStatus('Chưa đồng bộ được', false); }
         }
+        const SYNC_DEF = { omni_reviews: [], omni_goal: 120, omni_pomocfg: {}, omni_theme: {}, omni_settings: {} };
         function mergeData(r, l) {
-            const lm = l.meta || {}, rm = r.meta || {}, del = { ...(r.deleted || {}), ...l.deleted }, sessions = { ...(r.sessions || {}) }, days = { ...(r.days || {}) };
+            const lm = l.meta || {}, rm = r.meta || {}, del = { ...(r.deleted || {}), ...l.deleted }, sessions = { ...(r.sessions || {}) }, days = { ...(r.days || {}) }, pd = { ...(r.pomodays || {}) };
             for (const [id, ss] of Object.entries(l.sessions)) if (!sessions[id] || ss.ts > sessions[id].ts) sessions[id] = ss;
             Object.keys(del).forEach(id => delete sessions[id]);
             for (const [k, v] of Object.entries(l.days)) days[k] = Math.max(days[k] || 0, v);
-            const pick = (k, lv, rv) => ((lm[k] || 0) >= (rm[k] || 0) ? lv : rv);
-            return { sessions, days, deleted: del, reviews: pick('omni_reviews', l.reviews, r.reviews) || [], goal: pick('omni_goal', l.goal, r.goal) || 120,
-                meta: { omni_reviews: Math.max(lm.omni_reviews || 0, rm.omni_reviews || 0), omni_goal: Math.max(lm.omni_goal || 0, rm.omni_goal || 0) } };
+            for (const [k, v] of Object.entries(l.pomodays || {})) pd[k] = Math.max(pd[k] || 0, v);
+            const isDef = (k, v) => v === undefined || v === null || JSON.stringify(v) === JSON.stringify(SYNC_DEF[k]);
+            // bản sửa gần nhất thắng; nếu cả hai chưa từng sửa thì ưu tiên bên có dữ liệu khác mặc định
+            const pick = (k, lv, rv) => { const a = lm[k] || 0, b = rm[k] || 0; if (a !== b) return a > b ? lv : rv; return isDef(k, lv) && !isDef(k, rv) ? rv : lv; };
+            const out = { sessions, days, deleted: del, pomodays: pd, meta: {} };
+            [['omni_reviews', 'reviews'], ['omni_goal', 'goal'], ['omni_pomocfg', 'pomocfg'], ['omni_theme', 'theme'], ['omni_settings', 'prefs']].forEach(([k, f]) => { out[f] = pick(k, l[f], r[f]); out.meta[k] = Math.max(lm[k] || 0, rm[k] || 0); });
+            out.reviews = out.reviews || []; out.goal = out.goal || 120;
+            return out;
         }
         async function pullSync() {
             if (!syncKind()) return; lastPull = Date.now();
@@ -997,7 +1012,11 @@ button,a,label,select{touch-action:manipulation}
                 const m = mergeData(data, collectLocal());
                 applying = true;
                 LS.set('omni_sessions', m.sessions); LS.set('omni_reviews', m.reviews); LS.set('omni_goal', m.goal); LS.set('omni_days', m.days); LS.set('omni_deleted', m.deleted); LS.set('omni_meta', m.meta);
+                LS.set('omni_pomocfg', m.pomocfg || {}); LS.set('omni_pomodays', m.pomodays || {});
+                if (m.theme && Object.keys(m.theme).length) LS.set('omni_theme', { ...m.theme, bg: m.theme.bg !== undefined ? m.theme.bg : LS.get('omni_theme', {}).bg });
+                PREF_KEYS.forEach(k => { const v = (m.prefs || {})[k]; if (v !== undefined && typeof v === typeof settings[k]) settings[k] = v; }); LS.set('omni_settings', settings);
                 applying = false;
+                applyTheme(); if (window.repaintOpts) repaintOpts(); if (window.reloadPomoCfg) reloadPomoCfg(); updateLearningChart(weekData());
                 appState.sessions = m.sessions; appState.studySeconds = Math.max(appState.studySeconds, m.days[today()] || 0);
                 renderHistory(); renderReviews(); initGoal(); pushSync();
             } catch (e) { applying = false; setSyncStatus('Chưa đồng bộ được (mất kết nối)', false); }
@@ -1123,7 +1142,7 @@ button,a,label,select{touch-action:manipulation}
                 const img = new Image(); img.onload = () => {
                     const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
                     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
-                    try { localStorage.setItem('omni_theme', JSON.stringify({ ...LS.get('omni_theme', {}), bg: c.toDataURL('image/jpeg', 0.75) })); applyTheme(); } catch (err) { alert('Ảnh quá lớn để lưu trong trình duyệt, hãy chọn ảnh nhỏ hơn.'); }
+                    try { localStorage.setItem('omni_theme', JSON.stringify({ ...LS.get('omni_theme', {}), bg: c.toDataURL('image/jpeg', 0.75) })); applyTheme(); touch('omni_theme'); schedulePush('omni_theme'); } catch (err) { alert('Ảnh quá lớn để lưu trong trình duyệt, hãy chọn ảnh nhỏ hơn.'); }
                 };
                 img.onerror = () => alert('Không đọc được ảnh này.'); img.src = URL.createObjectURL(f); e.target.value = '';
             };
@@ -1205,6 +1224,9 @@ button,a,label,select{touch-action:manipulation}
                 const go = document.getElementById('donate-go'); if (okUrl) go.href = DONATE_URL; else go.remove();
                 const qr = document.getElementById('donate-qr'); if (DONATE_QR) qr.src = DONATE_QR; else qr.remove();
             } document.getElementById('pc-terms').onclick = openTerms;
+            const DEFAULT_MODELS = { puterModel: 'openai/gpt-5.4-nano', puterChecker: 'google/gemini-2.5-flash', puterVision: 'google/gemini-2.5-flash', puterQuality: 'google/gemini-2.5-flash', puterSearch: 'perplexity/sonar' };
+            document.getElementById('set-resetPrompts').onclick = () => { ['puterPromptSolver', 'puterPromptChecker', 'puterPromptVision'].forEach(k => { document.getElementById('set-' + k).value = ''; settings[k] = ''; }); LS.set('omni_settings', settings); alert('Đã đặt lại lời dặn về mặc định.'); };
+            document.getElementById('set-resetModels').onclick = () => { Object.assign(settings, DEFAULT_MODELS); Object.entries(DEFAULT_MODELS).forEach(([k, v]) => document.getElementById('set-' + k).value = v); LS.set('omni_settings', settings); alert('Đã đặt lại model về mặc định.'); };
             const so = document.getElementById('sync-on'); so.checked = settings.syncOn !== false;
             so.onchange = () => { settings.syncOn = so.checked; LS.set('omni_settings', settings); renderAcct(); if (so.checked) pullSync(); };
             document.getElementById('sync-now').onclick = () => { if (!syncKind()) return alert('Hãy đăng nhập Puter (hoặc Google nếu đã bật máy chủ) và bật đồng bộ để dùng tính năng này.'); pullSync(); };
@@ -1250,6 +1272,28 @@ button,a,label,select{touch-action:manipulation}
             const f = x => x.toFixed(2), d = mx.map((v, k) => v - mn[k]);
             return `[Tóm tắt hình học file STL "${file.name}" — đơn vị thường là mm nhưng không chắc chắn]\n- Dạng file: ${binary ? 'nhị phân' : 'văn bản (ASCII)'}\n- Số tam giác: ${n}\n- Kích thước bao (X × Y × Z): ${f(d[0])} × ${f(d[1])} × ${f(d[2])}\n- Khoảng tọa độ: X ${f(mn[0])}..${f(mx[0])}, Y ${f(mn[1])}..${f(mx[1])}, Z ${f(mn[2])}..${f(mx[2])}\n- Thể tích ước tính: ${f(Math.abs(vol))} (đơn vị³)\n- Diện tích bề mặt ước tính: ${f(area)} (đơn vị²)\nLưu ý: AI chỉ nhận số liệu tóm tắt này, không nhìn thấy hình dạng 3D.`;
         }
+        function toast(t) {
+            let e = document.getElementById('toast');
+            if (!t) { if (e) e.remove(); return; }
+            if (!e) { e = document.createElement('div'); e.id = 'toast'; e.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900/90 text-white text-sm shadow-lg'; document.body.appendChild(e); }
+            e.textContent = t;
+        }
+        async function ocrPdf(pdf) {
+            if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+            const n = Math.min(pdf.numPages, 10); let out = '', worker;
+            try {
+                toast('Đang tải bộ nhận dạng chữ (lần đầu hơi lâu)…');
+                worker = await Tesseract.createWorker('vie+eng');
+                for (let i = 1; i <= n && out.length < 30000; i++) {
+                    toast(`Đang nhận dạng chữ trong PDF scan: trang ${i}/${n}…`);
+                    const page = await pdf.getPage(i), vp = page.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+                    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+                    out += (await worker.recognize(c)).data.text + '\n';
+                }
+            } finally { if (worker) await worker.terminate(); toast(''); }
+            if (pdf.numPages > n) out += `\n[Chỉ nhận dạng ${n}/${pdf.numPages} trang đầu]`;
+            return out;
+        }
         async function readDoc(file) {
             const n = file.name.toLowerCase();
             if (isTextFile(file)) return file.text();
@@ -1258,7 +1302,7 @@ button,a,label,select{touch-action:manipulation}
                 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
                 const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise; let out = '';
                 for (let i = 1; i <= pdf.numPages && out.length < 30000; i++) { const tc = await (await pdf.getPage(i)).getTextContent(); out += tc.items.map(x => x.str).join(' ') + '\n'; }
-                if (!out.trim()) throw new Error('PDF này không có chữ để đọc (có thể là bản scan hoặc ảnh).');
+                if (out.replace(/\s/g, '').length < 40 * Math.min(pdf.numPages, 5)) { out = await ocrPdf(pdf); if (!out.replace(/\s/g, '')) throw new Error('Không nhận dạng được chữ trong PDF này.'); }
                 return out;
             }
             if (n.endsWith('.docx')) {
@@ -1321,7 +1365,7 @@ button,a,label,select{touch-action:manipulation}
             mSel.onchange = () => { settings.studyMode = mSel.value; persist(); };
             qBtn.onclick = () => { settings.quality = settings.quality === 'good' ? 'fast' : 'good'; persist(); paint(); };
             wBtn.onclick = () => { settings.webSearch = !settings.webSearch; persist(); paint(); };
-            paint();
+            paint(); window.repaintOpts = paint;
             document.getElementById('fb-cancel').onclick = () => { const m = document.getElementById('fb-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
             const ex = document.getElementById('chat-export');
             ex.onchange = () => {
