@@ -181,7 +181,7 @@ button,a,label,select{touch-action:manipulation}
         <!-- Vùng hiển thị xem trước File/Ảnh đính kèm -->
         <div id="preview-container" class="px-6 flex flex-wrap gap-2 empty:hidden"></div>
         <div id="chat-opts" class="hidden px-4 pb-1 flex flex-wrap items-center gap-2 text-xs">
-            <select id="opt-mode" class="rounded-lg px-2 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="general">💬 Chung</option><option value="code">💻 Lập trình / Arduino</option><option value="math">🧮 Toán &amp; khoa học</option><option value="tutor">🎓 Gia sư (gợi ý từng bước)</option></select>
+            <select id="opt-mode" class="rounded-lg px-2 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="general">💬 Chung</option><option value="code">💻 Lập trình</option><option value="lang">🌍 Ngoại ngữ</option><option value="math">🧮 Toán &amp; khoa học</option><option value="tutor">🎓 Gia sư (gợi ý từng bước)</option></select>
             <button id="opt-quality" type="button" class="rounded-lg px-2 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></button>
             <button id="opt-web" type="button" class="rounded-lg px-2 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></button>
         </div>
@@ -193,7 +193,7 @@ button,a,label,select{touch-action:manipulation}
                 <!-- Nút đính kèm File -->
                 <label class="p-2.5 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer transition rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-700" title="Tải lên tài liệu (PDF, Word, Code...)">
                     <i class="fa-solid fa-paperclip text-lg"></i>
-                    <input accept=".pdf,.docx,.xlsx,.xls,.stl,.txt,.md,.csv,.json,.py,.js,.ts,.c,.cpp,.h,.ino,.java,.html,.css,.xml,.yml,.yaml,.log,.gcode,.scad,.svg,image/*" type="file" id="file-upload-input" class="hidden">
+                    <input accept=".pdf,.docx,.xlsx,.xls,.txt,.md,.csv,.json,.py,.js,.ts,.c,.cpp,.h,.java,.html,.css,.xml,.yml,.yaml,.log,image/*" type="file" id="file-upload-input" class="hidden">
                 </label>
 
                 <!-- Nút đính kèm Ảnh -->
@@ -802,7 +802,7 @@ button,a,label,select{touch-action:manipulation}
             const b = document.getElementById(type === 'image' ? 'preview-img-box' : 'preview-file-box'); if (b) b.parentElement === document.getElementById('preview-container') ? b.remove() : b.parentElement.remove();
             document.getElementById(type === 'image' ? 'image-upload-input' : 'file-upload-input').value = '';
         };
-        const isTextFile = f => f.type.startsWith('text/') || /\.(txt|md|csv|tsv|json|py|js|ts|c|cpp|h|hpp|ino|java|html|css|xml|ya?ml|log|ini|cfg|toml|sh|sql|tex|gcode|scad|svg|m|r|rs|go|php|cs|kt|swift|lua|v|sv|vhd)$/i.test(f.name);
+        const isTextFile = f => f.type.startsWith('text/') || /\.(txt|md|csv|tsv|json|py|js|ts|c|cpp|h|hpp|java|html|css|xml|ya?ml|log|ini|cfg|toml|sh|sql|tex|r|rs|go|php|cs|kt|swift|lua)$/i.test(f.name);
 
         // ===== Markdown, code, flashcard & trắc nghiệm =====
         function renderMd(t) {
@@ -886,7 +886,7 @@ button,a,label,select{touch-action:manipulation}
             const msgs = [{ role: 'system', content: sys }, ...s.messages.slice(-20).map(histMsg)];
             let content = prompt;
             if (file) {
-                if (!isTextFile(file)) throw new Error('Chế độ API trực tiếp chỉ đọc được file văn bản/code (txt, md, csv, py, ino...). Với PDF/Word hãy dùng chế độ Backend.');
+                if (!isTextFile(file)) throw new Error('Chế độ API trực tiếp chỉ đọc được file văn bản/code (txt, md, csv, json, py, js...). Với PDF/Word hãy dùng chế độ Backend.');
                 content += `\n\n[Tài liệu: ${file.name}]\n` + (await file.text()).slice(0, 30000);
             }
             if (image) {
@@ -1047,7 +1047,8 @@ button,a,label,select{touch-action:manipulation}
         const BASE_PROMPT = 'Bạn là Lumi AI, trợ lý học tập cho học sinh, sinh viên. Trả lời bằng đúng ngôn ngữ người dùng đang viết (mặc định tiếng Việt), dùng Markdown. Giải thích rõ ràng theo từng bước, có ví dụ ngắn khi cần; độ dài vừa đủ để hiểu, không lan man. Nếu đề thiếu dữ kiện hoặc mơ hồ, hãy hỏi lại đúng một câu ngắn trước khi trả lời dài. Không bịa số liệu, nguồn hay trích dẫn; nếu không chắc, nói rõ mức độ chắc chắn. Viết công thức toán bằng LaTeX trong \\( ... \\) hoặc \\[ ... \\].';
         const MODES = {
             general: '',
-            code: 'Chế độ lập trình / Arduino: giải thích code từng dòng hoặc từng khối; nêu nguyên nhân lỗi trước khi sửa; đưa code đã sửa trong khối ```; nhắc chân, điện áp, thư viện khi liên quan phần cứng; gợi ý cách tự kiểm tra kết quả. Không bịa tên hàm hay thư viện; nếu không chắc thì nói rõ.',
+            code: 'Chế độ lập trình: giải thích code từng dòng hoặc từng khối; nêu nguyên nhân lỗi trước khi sửa; đưa code đã sửa trong khối ```; nhắc phiên bản ngôn ngữ, thư viện hoặc môi trường chạy khi liên quan; gợi ý cách tự kiểm tra kết quả. Không bịa tên hàm hay thư viện; nếu không chắc thì nói rõ.',
+            lang: 'Chế độ ngoại ngữ: giải thích ngữ pháp và từ vựng bằng tiếng Việt, đưa ví dụ ngắn kèm bản dịch; khi người học viết câu, hãy sửa lỗi và giải thích lý do sửa; chọn độ khó phù hợp với trình độ họ thể hiện.',
             math: 'Chế độ toán và khoa học: giải từng bước, ghi rõ công thức, điều kiện và đơn vị; thử lại kết quả bằng cách thay ngược hoặc ước lượng; nêu các lỗi thường gặp của dạng bài này.',
             tutor: 'Chế độ gia sư: đừng đưa ngay đáp án đầy đủ. Hãy đưa một gợi ý nhỏ hoặc một câu hỏi dẫn dắt để người học tự nghĩ trước; chỉ giải chi tiết khi họ yêu cầu hoặc đã thử. Kết thúc bằng một câu hỏi ngắn kiểm tra mức hiểu.'
         };
@@ -1248,30 +1249,6 @@ button,a,label,select{touch-action:manipulation}
             apply();
         }
         const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('Không tải được thư viện đọc file — kiểm tra kết nối mạng.')); document.head.appendChild(el); });
-        async function readStl(file) {
-            const buf = await file.arrayBuffer(), dv = new DataView(buf);
-            const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity]; let n = 0, vol = 0, area = 0;
-            const add = (a, b, c) => {
-                n++;
-                for (const p of [a, b, c]) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], p[k]); mx[k] = Math.max(mx[k], p[k]); }
-                vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
-                const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-                area += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
-            };
-            const binary = buf.byteLength >= 84 && 84 + dv.getUint32(80, true) * 50 === buf.byteLength;
-            if (binary) {
-                const cnt = dv.getUint32(80, true); if (cnt > 3000000) throw new Error('File STL quá lớn để đọc trong trình duyệt.');
-                const vt = (o) => [dv.getFloat32(o, true), dv.getFloat32(o + 4, true), dv.getFloat32(o + 8, true)];
-                for (let i = 0; i < cnt; i++) { const o = 84 + i * 50 + 12; add(vt(o), vt(o + 12), vt(o + 24)); }
-            } else {
-                const t = new TextDecoder().decode(buf), re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g; let m; const vs = [];
-                while ((m = re.exec(t))) vs.push([+m[1], +m[2], +m[3]]);
-                for (let i = 0; i + 2 < vs.length; i += 3) add(vs[i], vs[i + 1], vs[i + 2]);
-            }
-            if (!n) throw new Error('Không đọc được hình học từ file STL này.');
-            const f = x => x.toFixed(2), d = mx.map((v, k) => v - mn[k]);
-            return `[Tóm tắt hình học file STL "${file.name}" — đơn vị thường là mm nhưng không chắc chắn]\n- Dạng file: ${binary ? 'nhị phân' : 'văn bản (ASCII)'}\n- Số tam giác: ${n}\n- Kích thước bao (X × Y × Z): ${f(d[0])} × ${f(d[1])} × ${f(d[2])}\n- Khoảng tọa độ: X ${f(mn[0])}..${f(mx[0])}, Y ${f(mn[1])}..${f(mx[1])}, Z ${f(mn[2])}..${f(mx[2])}\n- Thể tích ước tính: ${f(Math.abs(vol))} (đơn vị³)\n- Diện tích bề mặt ước tính: ${f(area)} (đơn vị²)\nLưu ý: AI chỉ nhận số liệu tóm tắt này, không nhìn thấy hình dạng 3D.`;
-        }
         function toast(t) {
             let e = document.getElementById('toast');
             if (!t) { if (e) e.remove(); return; }
@@ -1309,13 +1286,12 @@ button,a,label,select{touch-action:manipulation}
                 if (!window.mammoth) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
                 return (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
             }
-            if (n.endsWith('.stl')) return readStl(file);
             if (/\.(xlsx|xls|ods)$/.test(n)) {
                 if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
                 const wb = XLSX.read(await file.arrayBuffer());
                 return wb.SheetNames.map(nm => `## Sheet: ${nm}\n` + XLSX.utils.sheet_to_csv(wb.Sheets[nm])).join('\n\n');
             }
-            throw new Error('Định dạng này chưa đọc được. Hỗ trợ: ảnh, PDF, Word (.docx), Excel, STL (tóm tắt số liệu), văn bản và code.');
+            throw new Error('Định dạng này chưa đọc được. Hỗ trợ: ảnh, PDF (kể cả bản scan), Word (.docx), Excel, văn bản và code.');
         }
         function exportAnswer(fmt, text) {
             if (!fmt) return;
