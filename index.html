@@ -60,6 +60,17 @@
 html.has-bg body{background:transparent!important}
 html.has-bg main{background:transparent!important}html.has-bg #tools-panel{background-color:rgb(var(--panel)/var(--panel-a))!important;backdrop-filter:blur(8px)}
 html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;backdrop-filter:blur(8px)}
+html{font-size:calc(16px * var(--ui,.92))}
+header.h-16{height:2.75rem}
+#chat-container.p-6{padding:1rem}
+#chat-container .p-4.rounded-2xl{padding:.65rem .9rem}
+#tools-panel .p-3{padding:.55rem}
+#tools-panel .mb-3{margin-bottom:.5rem}
+#tools-panel .h-44{height:7rem}
+@keyframes slideL{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes slideR{from{transform:translateX(100%)}to{transform:none}}
+@media (max-width:767px){#sidebar:not(.hidden){animation:slideL .18s ease-out;width:16rem;max-width:80vw}}
+@media (max-width:1279px){#tools-panel.fixed{animation:slideR .18s ease-out;width:18rem;max-width:85vw}}
 .h-screen{height:100dvh}
 button,a,label,select{touch-action:manipulation}
 .md table{display:block;max-width:100%;overflow-x:auto}.md pre{max-width:100%}
@@ -82,6 +93,7 @@ button,a,label,select{touch-action:manipulation}
 
     <!-- SIDEBAR: Lịch sử Chat & Công cụ học tập (Cột 1) -->
     <aside id="sidebar" class="hidden md:flex fixed md:static inset-y-0 left-0 w-72 bg-slate-900 text-slate-300 flex flex-col justify-between border-r border-slate-800 shadow-xl z-20">
+        <button id="sb-close" class="md:hidden w-full text-xs text-slate-400 py-1.5 border-b border-slate-800">‹ Đóng menu (hoặc vuốt sang trái)</button>
         <div>
             <!-- Header Sidebar -->
             <div class="p-4 border-b border-slate-800 flex items-center justify-between">
@@ -201,6 +213,7 @@ button,a,label,select{touch-action:manipulation}
 
     <!-- RIGHT PANEL: Phân tích & Biểu đồ tiến độ (Cột 3) -->
     <aside class="w-80 overflow-y-auto bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col p-4 z-10 hidden xl:flex xl:static" id="tools-panel">
+        <button id="tp-close" class="xl:hidden w-full text-xs text-slate-400 py-1.5 mb-2">Đóng công cụ › (hoặc vuốt sang phải)</button>
         <div class="font-bold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
             <i class="fa-solid fa-chart-line text-emerald-500"></i> Tiến độ & Phân tích Học tập
         </div>
@@ -287,6 +300,7 @@ button,a,label,select{touch-action:manipulation}
                 <div id="accent-list" class="flex gap-2"></div>
                 <div class="flex flex-wrap items-center gap-3"><label class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 cursor-pointer text-xs">🖼️ Chọn hình nền<input id="bg-file" type="file" accept="image/*" class="hidden"></label><button id="bg-clear" type="button" class="text-xs text-red-500 underline">Bỏ hình nền</button></div>
                 <label class="block text-xs text-slate-500">Độ đặc của các khung (thấp hơn = thấy rõ hình nền hơn)<input id="bg-alpha" type="range" min="0.1" max="1" step="0.05" class="w-full"></label>
+                <label class="block text-xs text-slate-500">Cỡ giao diện (nhỏ hơn = mỏng và gọn hơn)<input id="ui-scale" type="range" min="0.8" max="1.1" step="0.02" class="w-full"></label>
             </div>
             <div data-pane="ai" class="space-y-3">
             <label class="block">Chế độ<select id="set-mode" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><option value="puter">Miễn phí hoàn toàn — đăng nhập Puter (không cần máy chủ, không cần key)</option><option value="gateway">Mặc định — đăng nhập Google, không cần API key</option><option value="demo">Demo (chưa kết nối AI)</option><option value="openai">Nâng cao: dùng API key riêng (chuẩn OpenAI)</option><option value="multi">Nâng cao: nhiều API key riêng (Đa-AI)</option><option value="backend">Backend FastAPI</option></select></label>
@@ -568,11 +582,24 @@ button,a,label,select{touch-action:manipulation}
             const syncBd = () => bd.classList.toggle('hidden', sb.classList.contains('hidden') && !tp.classList.contains('fixed'));
             const closeSb = () => { sb.classList.add('hidden'); sb.classList.remove('flex'); syncBd(); };
             const closeTp = () => { if (!tp.classList.contains('fixed')) return; tp.classList.add('hidden'); TPC.forEach(c => tp.classList.remove(c)); syncBd(); };
+            const openSb = () => { closeTp(); sb.classList.remove('hidden'); sb.classList.add('flex'); syncBd(); };
+            const openTp = () => { closeSb(); tp.classList.remove('hidden'); TPC.forEach(c => tp.classList.add(c)); syncBd(); };
             window.closeMobilePanels = () => { closeSb(); closeTp(); };
-            document.getElementById('menu-btn').onclick = () => { closeTp(); sb.classList.toggle('hidden'); sb.classList.toggle('flex', !sb.classList.contains('hidden')); syncBd(); };
-            document.getElementById('tools-btn').onclick = () => { closeSb(); tp.classList.toggle('hidden'); TPC.forEach(c => tp.classList.toggle(c)); syncBd(); };
-            bd.onclick = window.closeMobilePanels;
+            document.getElementById('menu-btn').onclick = () => { if (sb.classList.contains('hidden')) openSb(); else closeSb(); };
+            document.getElementById('tools-btn').onclick = () => { if (tp.classList.contains('fixed')) closeTp(); else openTp(); };
+            document.getElementById('sb-close').onclick = closeSb; document.getElementById('tp-close').onclick = closeTp; bd.onclick = window.closeMobilePanels;
             document.getElementById('chat-container').addEventListener('click', () => { if (window.innerWidth < 768) closeSb(); });
+            // Vuốt: từ mép trái sang phải = mở menu, từ mép phải sang trái = mở công cụ; vuốt ngược lại để đóng
+            let x0 = 0, y0 = 0, swipeOk = false;
+            document.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; swipeOk = !e.target.closest('pre, table, input, textarea, select, .katex-display'); }, { passive: true });
+            document.addEventListener('touchend', e => {
+                if (!swipeOk) return;
+                const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0, W = window.innerWidth;
+                if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+                const sbOpen = !sb.classList.contains('hidden') && W < 768, tpOpen = tp.classList.contains('fixed');
+                if (dx > 0) { if (tpOpen) closeTp(); else if (!sbOpen && W < 768 && x0 < 60) openSb(); }
+                else { if (sbOpen) closeSb(); else if (!tpOpen && W < 1280 && x0 > W - 60) openTp(); }
+            }, { passive: true });
             pullSync();
             document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastPull > 30000) pullSync(); });
             document.getElementById('set-stats').onclick = async () => {
@@ -993,10 +1020,10 @@ button,a,label,select{touch-action:manipulation}
         const SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
         const ACCENTS = {'Xanh ngọc': '236 253 245|209 250 229|167 243 208|110 231 183|52 211 153|16 185 129|5 150 105|4 120 87|6 95 70|6 78 59|2 44 34', 'Xanh biển': '240 249 255|224 242 254|186 230 253|125 211 252|56 189 248|14 165 233|2 132 199|3 105 161|7 89 133|12 74 110|8 47 73', 'Tím': '245 243 255|237 233 254|221 214 254|196 181 253|167 139 250|139 92 246|124 58 237|109 40 217|91 33 182|76 29 149|46 16 101', 'Hồng': '255 241 242|255 228 230|254 205 211|253 164 175|251 113 133|244 63 94|225 29 72|190 18 60|159 18 57|136 19 55|76 5 25', 'Cam': '255 251 235|254 243 199|253 230 138|252 211 77|251 191 36|245 158 11|217 119 6|180 83 9|146 64 14|120 53 15|69 26 3'};
         function applyTheme() {
-            const t = Object.assign({ accent: 'Xanh ngọc', bg: '', alpha: 0.55 }, LS.get('omni_theme', {}));
+            const t = Object.assign({ accent: 'Xanh ngọc', bg: '', alpha: 0.55, ui: 0.92 }, LS.get('omni_theme', {}));
             const r = document.documentElement, pal = (ACCENTS[t.accent] || ACCENTS['Xanh ngọc']).split('|');
             SHADES.forEach((k, i) => r.style.setProperty('--ac-' + k, pal[i]));
-            r.style.setProperty('--panel-a', t.alpha); r.classList.toggle('has-bg', !!t.bg);
+            r.style.setProperty('--panel-a', t.alpha); r.style.setProperty('--ui', t.ui); r.classList.toggle('has-bg', !!t.bg);
             let l = document.getElementById('bg-layer'); if (!l) { l = document.createElement('div'); l.id = 'bg-layer'; document.body.prepend(l); }
             l.style.backgroundImage = t.bg ? `url(${t.bg})` : '';
             if (typeof myChart !== 'undefined' && myChart) { const c = pal[5].replace(/ /g, ','); myChart.data.datasets[0].borderColor = `rgb(${c})`; myChart.data.datasets[0].backgroundColor = `rgba(${c},0.1)`; myChart.update(); }
@@ -1006,6 +1033,7 @@ button,a,label,select{touch-action:manipulation}
             const list = document.getElementById('accent-list'); list.innerHTML = '';
             Object.entries(ACCENTS).forEach(([name, v]) => { const b = document.createElement('button'); b.type = 'button'; b.title = name; b.className = 'w-7 h-7 rounded-full border-2 border-white dark:border-slate-600 shadow'; b.style.background = `rgb(${v.split('|')[5].replace(/ /g, ',')})`; b.onclick = () => setTheme({ accent: name }); list.appendChild(b); });
             const al = document.getElementById('bg-alpha'); al.value = LS.get('omni_theme', {}).alpha ?? 0.55; al.oninput = () => setTheme({ alpha: +al.value });
+            const ui = document.getElementById('ui-scale'); ui.value = LS.get('omni_theme', {}).ui ?? 0.92; ui.oninput = () => setTheme({ ui: +ui.value });
             document.getElementById('bg-clear').onclick = () => setTheme({ bg: '' });
             document.getElementById('bg-file').onchange = e => {
                 const f = e.target.files[0]; if (!f) return;
