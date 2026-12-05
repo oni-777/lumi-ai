@@ -180,6 +180,11 @@ button,a,label,select{touch-action:manipulation}
 
         <!-- Vùng hiển thị xem trước File/Ảnh đính kèm -->
         <div id="preview-container" class="px-6 flex flex-wrap gap-2 empty:hidden"></div>
+        <div id="chat-opts" class="hidden px-4 pb-1 flex flex-wrap items-center gap-2 text-xs">
+            <select id="opt-mode" class="rounded-lg px-2 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="general">💬 Chung</option><option value="code">💻 Lập trình / Arduino</option><option value="math">🧮 Toán &amp; khoa học</option><option value="tutor">🎓 Gia sư (gợi ý từng bước)</option></select>
+            <button id="opt-quality" type="button" class="rounded-lg px-2 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></button>
+            <button id="opt-web" type="button" class="rounded-lg px-2 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></button>
+        </div>
 
         <!-- Khung nhập liệu & Tương tác -->
         <div class="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
@@ -291,6 +296,16 @@ button,a,label,select{touch-action:manipulation}
         </div>
     </div>
 
+    <div id="fb-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl p-5 shadow-2xl text-sm space-y-3">
+            <div class="font-bold text-base">Báo câu trả lời chưa tốt</div>
+            <label class="block">Vấn đề<select id="fb-reason" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><option>Sai kiến thức hoặc bịa</option><option>Chung chung, thiếu giải thích</option><option>Hiểu sai câu hỏi hoặc ảnh</option><option>Sai ngôn ngữ hoặc cách trình bày</option><option>Lỗi khác</option></select></label>
+            <label class="block">Ghi chú (không bắt buộc)<textarea id="fb-note" rows="2" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea></label>
+            <p class="text-xs text-slate-500">Khi bạn bấm Gửi, câu hỏi và câu trả lời này sẽ được soạn sẵn thành email gửi cho chủ trang (hoặc sao chép nếu chưa có email). Không có gì được gửi nếu bạn không bấm.</p>
+            <div class="flex justify-end gap-2"><button id="fb-cancel" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700">Hủy</button><button id="fb-send" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">Gửi</button></div>
+        </div>
+    </div>
+
     <div id="settings-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
         <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl p-5 shadow-2xl space-y-3 text-sm">
             <div class="font-bold text-base">⚙️ Cài đặt</div>
@@ -319,6 +334,13 @@ button,a,label,select{touch-action:manipulation}
                 <label class="block">Model trả lời<input id="set-puterModel" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
                 <label class="block">Model kiểm tra chéo (để khác model trả lời)<input id="set-puterChecker" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
                 <label class="block">Model xem ảnh<input id="set-puterVision" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
+                <label class="block">Model chất lượng (dùng khi bật "🎯 Chất lượng")<input id="set-puterQuality" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
+                <label class="block">Model tìm web (khi bật "🌐 Tìm web")<input id="set-puterSearch" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></label>
+                <details class="text-xs text-slate-500"><summary class="cursor-pointer">Lời dặn riêng cho từng vai (nâng cao)</summary><div class="space-y-2 mt-2">
+                    <label class="block">Thêm cho model trả lời<textarea id="set-puterPromptSolver" rows="2" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea></label>
+                    <label class="block">Thêm cho model kiểm tra chéo<textarea id="set-puterPromptChecker" rows="2" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea></label>
+                    <label class="block">Thêm cho model xem ảnh<textarea id="set-puterPromptVision" rows="2" class="mt-1 w-full rounded-lg p-2 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea></label>
+                </div></details>
             </div>
             <div id="set-multi-box" class="space-y-2 hidden">
                 <p class="text-xs text-slate-500">Thêm từ 2 model trở lên (nên khác nhà cung cấp). Gán vai: <b>Giải đáp</b> trả lời, <b>Kiểm tra</b> soát lỗi, <b>Cả hai</b> làm cả hai. Câu đơn giản chỉ gọi 1 model để tiết kiệm token; model lỗi/hết lượt sẽ tự chuyển sang model khác cùng vai.</p>
@@ -341,6 +363,7 @@ button,a,label,select{touch-action:manipulation}
                 <p><b>Chế độ miễn phí (Puter).</b> Bạn đăng nhập trên cửa sổ của Puter (Google, Microsoft hoặc Apple). Lumi AI không nhận mật khẩu của bạn. Nội dung bạn gửi được chuyển tới Puter và nhà cung cấp model AI để tạo câu trả lời, và chi phí tính vào tài khoản Puter của bạn. Chính sách của Puter áp dụng cho phần này.</p>
                 <p><b>Chế độ máy chủ Lumi (nếu được bật).</b> Khi đăng nhập Google, máy chủ nhận email, tên và ảnh đại diện để xác thực và đếm lượt dùng. Nội dung chat được chuyển tới nhà cung cấp model để trả lời. Lịch sử chat, mục tiêu và lịch ôn có thể được đồng bộ lên máy chủ để dùng trên nhiều thiết bị. Bảng xếp hạng chỉ hiện biệt danh và thời gian học của bạn khi bạn tự bật tham gia. Bạn xóa dữ liệu trên máy chủ bất cứ lúc nào bằng nút trong tab "Tài khoản &amp; dữ liệu".</p>
                 <p><b>Chế độ dùng API key riêng (nâng cao).</b> Key lưu trong trình duyệt của bạn và nội dung chat được gửi thẳng tới nhà cung cấp bạn chọn.</p>
+                <p><b>Tìm web và phản hồi.</b> Khi bật "Tìm web", câu hỏi của bạn được gửi tới dịch vụ tìm kiếm của nhà cung cấp model. Nút 👎 chỉ soạn sẵn nội dung phản hồi và chỉ gửi khi chính bạn bấm Gửi.</p>
                 <p><b>Lưu ý.</b> Đừng gửi mật khẩu, số thẻ, số giấy tờ tùy thân hay thông tin nhạy cảm khác vào khung chat.</p>
                 <div class="font-semibold pt-2">Điều khoản sử dụng</div>
                 <ul class="list-disc ml-5 space-y-1">
@@ -543,7 +566,7 @@ button,a,label,select{touch-action:manipulation}
         const CONTACT_EMAIL = '';  // email liên hệ hiển thị trong mục Điều khoản & quyền riêng tư
         const GW_READY = !/YOUR[-_]/.test(GATEWAY_URL + GOOGLE_CLIENT_ID);
         let auth = LS.get('omni_auth', null);
-        let settings = { providers: [], puterModel: 'openai/gpt-5.4-nano', puterChecker: 'google/gemini-2.5-flash', puterVision: 'google/gemini-2.5-flash', mode: GW_READY ? 'gateway' : 'puter', baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-4o-mini', backendUrl: API_BASE_URL };
+        let settings = { providers: [], puterModel: 'openai/gpt-5.4-nano', puterChecker: 'google/gemini-2.5-flash', puterVision: 'google/gemini-2.5-flash', puterQuality: 'google/gemini-2.5-flash', puterSearch: 'perplexity/sonar', puterPromptSolver: '', puterPromptChecker: '', puterPromptVision: '', quality: 'fast', webSearch: false, studyMode: 'general', mode: GW_READY ? 'gateway' : 'puter', baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-4o-mini', backendUrl: API_BASE_URL };
         const INTERVALS = [1, 3, 7];
         const CARD_HINT = '\n\nHãy trả lời ngắn gọn, rồi kèm MỘT khối ```json đúng định dạng: {"type":"quiz","items":[{"q":"","options":["","","",""],"answer":0,"explain":""}]} — hoặc nếu là flashcard: {"type":"flashcard","items":[{"front":"","back":""}]}';
         const DEMO = {
@@ -643,7 +666,7 @@ button,a,label,select{touch-action:manipulation}
         }
 
         // ===== Cài đặt AI =====
-        const SET_KEYS = ['puterModel', 'puterChecker', 'puterVision', 'mode', 'baseUrl', 'apiKey', 'model', 'backendUrl'];
+        const SET_KEYS = ['puterModel', 'puterChecker', 'puterVision', 'puterQuality', 'puterSearch', 'puterPromptSolver', 'puterPromptChecker', 'puterPromptVision', 'mode', 'baseUrl', 'apiKey', 'model', 'backendUrl'];
         const PRESETS = {
             'Google Gemini': { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash', keyUrl: 'https://aistudio.google.com/apikey' },
             'Groq': { baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile', keyUrl: 'https://console.groq.com/keys' },
@@ -681,6 +704,7 @@ button,a,label,select{touch-action:manipulation}
             settings.providers = collectProviders(); LS.set('omni_settings', settings); closeSettings(); updateModeLabel(); renderAcct();
         }
         function updateModeLabel() {
+            const co = document.getElementById('chat-opts'); if (co) co.classList.toggle('hidden', settings.mode !== 'puter');
             const el = document.getElementById('realtime-status'); if (!el) return;
             el.innerText = settings.mode === 'puter' ? 'Miễn phí: dùng tài khoản Puter của bạn' : settings.mode === 'gateway' ? (auth ? 'Đã đăng nhập: ' + auth.user.name : 'Đăng nhập Google để dùng AI miễn phí') : settings.mode === 'multi' ? 'Đa-AI: ' + settings.providers.filter(p => p.apiKey).length + ' model sẵn sàng' : settings.mode === 'openai' ? 'AI đang dùng API: ' + settings.model : settings.mode === 'backend' ? 'Kết nối backend: ' + settings.backendUrl : 'Chế độ demo — chưa kết nối AI thật (mở ⚙️ để cài đặt)';
         }
@@ -977,31 +1001,66 @@ button,a,label,select{touch-action:manipulation}
                 document.getElementById('pc-no').onclick = () => done(false);
             });
         }
+        // ===== Lời dặn (prompt) theo chế độ học và theo từng model =====
+        const BASE_PROMPT = 'Bạn là Lumi AI, trợ lý học tập cho học sinh, sinh viên. Trả lời bằng đúng ngôn ngữ người dùng đang viết (mặc định tiếng Việt), dùng Markdown. Giải thích rõ ràng theo từng bước, có ví dụ ngắn khi cần; độ dài vừa đủ để hiểu, không lan man. Nếu đề thiếu dữ kiện hoặc mơ hồ, hãy hỏi lại đúng một câu ngắn trước khi trả lời dài. Không bịa số liệu, nguồn hay trích dẫn; nếu không chắc, nói rõ mức độ chắc chắn. Viết công thức toán bằng LaTeX trong \\( ... \\) hoặc \\[ ... \\].';
+        const MODES = {
+            general: '',
+            code: 'Chế độ lập trình / Arduino: giải thích code từng dòng hoặc từng khối; nêu nguyên nhân lỗi trước khi sửa; đưa code đã sửa trong khối ```; nhắc chân, điện áp, thư viện khi liên quan phần cứng; gợi ý cách tự kiểm tra kết quả. Không bịa tên hàm hay thư viện; nếu không chắc thì nói rõ.',
+            math: 'Chế độ toán và khoa học: giải từng bước, ghi rõ công thức, điều kiện và đơn vị; thử lại kết quả bằng cách thay ngược hoặc ước lượng; nêu các lỗi thường gặp của dạng bài này.',
+            tutor: 'Chế độ gia sư: đừng đưa ngay đáp án đầy đủ. Hãy đưa một gợi ý nhỏ hoặc một câu hỏi dẫn dắt để người học tự nghĩ trước; chỉ giải chi tiết khi họ yêu cầu hoặc đã thử. Kết thúc bằng một câu hỏi ngắn kiểm tra mức hiểu.'
+        };
+        const modelNote = m => /nano|mini|small|lite/i.test(m) ? 'Bạn là mô hình nhỏ: chia vấn đề thành các bước ngắn, kiểm tra lại phép tính trước khi trả lời, không đoán khi thiếu dữ kiện.'
+            : /gemini/i.test(m) ? 'Trình bày có cấu trúc rõ (tiêu đề ngắn, gạch đầu dòng), tránh dài dòng và lặp ý.'
+            : /claude/i.test(m) ? 'Suy nghĩ cẩn thận, giải thích mạch lạc và thừa nhận giới hạn kiến thức khi cần.'
+            : /sonar|perplexity/i.test(m) ? 'Dựa vào kết quả tìm kiếm web; nêu tên trang hoặc nguồn khi có, và nói rõ nếu thông tin có thể đã cũ.'
+            : /deepseek|qwen|llama|mistral/i.test(m) ? 'Luôn trả lời bằng ngôn ngữ của người dùng, không tự chuyển sang tiếng khác và không chèn phần suy nghĩ nội bộ vào câu trả lời.' : '';
+        function buildSystem(role, model, doc) {
+            const note = modelNote(model);
+            if (role === 'checker') return 'Bạn là người kiểm tra chất lượng câu trả lời cho người học. Chỉ trả JSON: {"ok":true|false,"issues":["..."]}. Đặt ok=false khi có lỗi sự thật, sai phép tính hoặc bước giải, code sai hoặc không chạy được, hoặc bỏ sót điều kiện quan trọng của đề; nêu rõ bước hoặc dòng sai trong issues. Bỏ qua văn phong và độ dài.' + (note ? ' ' + note : '') + (settings.puterPromptChecker ? ' ' + settings.puterPromptChecker : '');
+            return BASE_PROMPT + (MODES[settings.studyMode] ? ' ' + MODES[settings.studyMode] : '') + (doc ? ' Chỉ dựa vào tài liệu đính kèm; nếu tài liệu không có thông tin thì nói rõ.' : '') + (appState.useRAG ? ' Chế độ chặt chẽ: không bịa; thiếu căn cứ thì nói rõ là không chắc.' : '') + (note ? ' ' + note : '') + (settings.puterPromptSolver ? ' ' + settings.puterPromptSolver : '');
+        }
+        function openFeedback(row, answer, trace) {
+            let q = '', el = row.previousElementSibling;
+            while (el && !q) { const u = el.querySelector && el.querySelector('.whitespace-pre-wrap'); if (u) q = u.textContent; el = el.previousElementSibling; }
+            const m = document.getElementById('fb-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+            document.getElementById('fb-send').onclick = () => {
+                const body = `Lý do: ${document.getElementById('fb-reason').value}\nGhi chú: ${document.getElementById('fb-note').value.trim() || '(không)'}\n\nCâu hỏi:\n${q.slice(0, 800)}\n\nCâu trả lời (trích):\n${answer.slice(0, 1200)}\n\nQuy trình: ${trace || '(không rõ)'}\nChế độ: ${settings.studyMode} · ${settings.quality} · tìm web: ${settings.webSearch ? 'bật' : 'tắt'}`;
+                m.classList.add('hidden'); m.classList.remove('flex'); document.getElementById('fb-note').value = '';
+                if (/^[^@\s]+@[^@\s]+$/.test(CONTACT_EMAIL)) location.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('Phản hồi Lumi AI') + '&body=' + encodeURIComponent(body.slice(0, 1800));
+                else { navigator.clipboard.writeText(body); alert('Chưa có email liên hệ nên mình đã sao chép nội dung phản hồi. Bạn dán và gửi cho chủ trang nhé.'); }
+            };
+        }
         async function puterReply(s, text, file, image, prompt, hooks) {
-            if (location.protocol === 'file:') throw new Error('Chế độ Puter cần chạy trang qua địa chỉ web, không mở trực tiếp file. Hãy chạy máy chủ cục bộ (python3 -m http.server 8000 rồi mở http://localhost:8000/webhoctap.html) hoặc đưa lên GitHub Pages.');
+            if (location.protocol === 'file:') throw new Error('Chế độ Puter cần chạy trang qua địa chỉ web, không mở trực tiếp file. Hãy chạy máy chủ cục bộ (python3 -m http.server 8000 rồi mở http://localhost:8000/) hoặc đưa lên GitHub Pages.');
             if (!window.puter) throw new Error('Không tải được Puter.js — kiểm tra kết nối mạng hoặc trình chặn quảng cáo.');
             if (!(await askPuterConsent())) throw new Error('Bạn đã chọn để sau. Chế độ miễn phí cần đăng nhập Puter để dùng AI.');
             let imgUrl = ''; if (image) { imgUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(image); }); appState.lastImg = { sid: appState.currentSessionId, url: imgUrl, left: 3 }; }
             else if (!file && appState.lastImg && appState.lastImg.sid === appState.currentSessionId && appState.lastImg.left-- > 0) { imgUrl = appState.lastImg.url; }
-            let doc = '';
-            if (file) doc = (await readDoc(file)).slice(0, 12000);
-            const sys = 'Bạn là trợ lý học tập. Trả lời tiếng Việt, Markdown, ngắn gọn, chính xác; nếu không chắc hãy nói rõ. Viết công thức toán bằng LaTeX, đặt trong \\( ... \\) hoặc \\[ ... \\].' + (doc ? ' Chỉ dựa vào tài liệu đính kèm.' : '') + (appState.useRAG ? ' Không bịa đặt; nếu thiếu căn cứ hãy nói rõ là không chắc.' : '');
-            const hist = s.messages.slice(-7, -1).map(histMsg);
-            const msgs = [{ role: 'system', content: sys }, ...hist, { role: 'user', content: prompt + (doc ? `\n\n[Tài liệu: ${file.name}]\n` + doc : '') }];
-            const out = x => { const c = x && x.message ? x.message.content : x; return typeof c === 'string' ? c : Array.isArray(c) ? (c[0] && c[0].text) || '' : (x && x.text) || String(x); };
+            let doc = ''; if (file) doc = (await readDoc(file)).slice(0, 12000);
+            const good = settings.quality === 'good', web = !!settings.webSearch && !imgUrl && !doc;
+            const M = web ? (settings.puterSearch || settings.puterModel) : good ? (settings.puterQuality || settings.puterModel) : settings.puterModel;
+            let C = settings.puterChecker; if (!C || C === M) C = settings.puterModel !== M ? settings.puterModel : settings.puterQuality;
+            const V = settings.puterVision || M;
+            const hist = s.messages.slice(-11, -1).map(histMsg);
+            const msgs = [{ role: 'system', content: buildSystem('solver', M, doc) }, ...hist, { role: 'user', content: prompt + (doc ? `\n\n[Tài liệu: ${file.name}]\n` + doc : '') }];
             const ctx = hist.slice(-4).map(h => (h.role === 'user' ? 'Người dùng: ' : 'Trợ lý: ') + h.content.slice(0, 400)).join('\n');
-            const imgPrompt = (ctx ? 'Hội thoại trước đó:\n' + ctx + '\n\n' : '') + 'Câu hỏi hiện tại: ' + (text || 'Hãy mô tả ảnh này; nếu có chữ hoặc bài tập trong ảnh thì đọc và giải giúp mình.') + '\n(Hãy trả lời dựa trên những gì thực sự nhìn thấy trong ảnh. Nếu câu hỏi ngắn hoặc mơ hồ, hãy hiểu nó theo nội dung ảnh thay vì đoán sang bối cảnh khác. Mô tả khách quan, trung lập; không suy diễn sang bạo lực, chiến tranh hay nội dung nhạy cảm nếu ảnh không cho thấy rõ. Nếu không chắc, hãy nói là không chắc.)';
-            const run = async (messages, model, img) => { const r = img ? await puter.ai.chat(imgPrompt, img, { model, stream: true }) : await puter.ai.chat(messages, { model, stream: true }); let t = ''; for await (const part of r) { if (part && part.text) { t += part.text; hooks.delta(t); } } return t; };
-            const M = settings.puterModel, C = settings.puterChecker, trace = [`${M} giải đáp`];
+            const imgPrompt = (ctx ? 'Hội thoại trước đó:\n' + ctx + '\n\n' : '') + 'Câu hỏi hiện tại: ' + (text || 'Hãy mô tả ảnh này; nếu có chữ hoặc bài tập trong ảnh thì đọc và giải giúp mình.') + '\n(Hãy trả lời dựa trên những gì thực sự nhìn thấy trong ảnh. Nếu câu hỏi ngắn hoặc mơ hồ, hãy hiểu nó theo nội dung ảnh thay vì đoán sang bối cảnh khác. Mô tả khách quan, trung lập; không suy diễn sang bạo lực, chiến tranh hay nội dung nhạy cảm nếu ảnh không cho thấy rõ. Nếu không chắc, hãy nói là không chắc.' + (modelNote(V) ? ' ' + modelNote(V) : '') + (settings.puterPromptVision ? ' ' + settings.puterPromptVision : '') + ')';
+            const out = x => { const c = x && x.message ? x.message.content : x; return typeof c === 'string' ? c : Array.isArray(c) ? (c[0] && c[0].text) || '' : (x && x.text) || String(x); };
+            const opts = model => { const o = { model, stream: true }; if (web && /^openai\//.test(model)) o.tools = [{ type: 'web_search' }]; return o; };
+            const run = async (messages, model, img) => {
+                const r = img ? await puter.ai.chat(imgPrompt, img, false, opts(model)) : await puter.ai.chat(messages, opts(model));
+                if (r && r[Symbol.asyncIterator]) { let t = ''; for await (const part of r) { if (part && part.text) { t += part.text; hooks.delta(t); } } return t; }
+                const t = out(r); hooks.delta(t); return t;
+            };
+            const first = imgUrl ? V : M, trace = [`${first} ${imgUrl ? 'xem ảnh' : web ? 'tìm web và trả lời' : good ? 'giải đáp (chất lượng)' : 'giải đáp'}`];
             try {
-                let answer; const first = imgUrl ? (settings.puterVision || M) : M;
-                if (imgUrl) trace[0] = `${first} xem ảnh`;
+                let answer;
                 try { answer = await run(msgs, first, imgUrl); }
                 catch (e) { const alt = first === M ? C : M; if (!imgUrl || !alt || alt === first) throw e; trace.push(`${first} không đọc được ảnh → ${alt} thử lại`); answer = await run(msgs, alt, imgUrl); }
-                const complex = !!doc || text.length > 200 || /code|lỗi|tính|giải|chứng minh|bài tập|trắc nghiệm|quiz|flashcard|so sánh|tại sao|\d\s*[+\-*/^=]\s*\d/i.test(text);
-                if (complex && !imgUrl && C && C !== M) {
+                const complex = !imgUrl && !web && (good || !!doc || text.length > 200 || /code|lỗi|tính|giải|chứng minh|bài tập|trắc nghiệm|quiz|flashcard|so sánh|tại sao|\d\s*[+\-*/^=]\s*\d/i.test(text));
+                if (complex && C && C !== M) {
                     hooks.status('Đang kiểm tra chéo…');
-                    const r = await puter.ai.chat([{ role: 'system', content: 'Bạn là người kiểm tra. Chỉ trả JSON: {"ok":true|false,"issues":["..."]}. ok=false chỉ khi có lỗi sự thật, tính toán hoặc code rõ ràng; bỏ qua văn phong.' }, { role: 'user', content: `Câu hỏi: ${text.slice(0, 1500)}\n${doc ? 'Tài liệu (trích): ' + doc.slice(0, 3000) + '\n' : ''}Câu trả lời cần kiểm tra:\n${answer}` }], { model: C });
+                    const r = await puter.ai.chat([{ role: 'system', content: buildSystem('checker', C) }, { role: 'user', content: `Câu hỏi: ${text.slice(0, 1500)}\n${doc ? 'Tài liệu (trích): ' + doc.slice(0, 3000) + '\n' : ''}Câu trả lời cần kiểm tra:\n${answer}` }], { model: C });
                     let v = null; try { v = JSON.parse(out(r).match(/\{[\s\S]*\}/)[0]); } catch (e) {}
                     if (!v) trace.push(`${C} kiểm tra: không đọc được kết quả`);
                     else if (v.ok) trace.push(`${C} kiểm tra ✅`);
@@ -1010,7 +1069,8 @@ button,a,label,select{touch-action:manipulation}
                         answer = await run([...msgs, { role: 'assistant', content: answer }, { role: 'user', content: 'Người kiểm tra nêu: ' + (v.issues || []).join('; ') + '. Hãy sửa và trả lời lại đầy đủ, ngắn gọn.' }], M);
                         trace.push(`${M} sửa lại ✏️`);
                     }
-                } else if (!complex) trace.push('câu đơn giản → bỏ qua kiểm tra');
+                } else if (web) trace.push('kết quả từ tìm kiếm web, chưa kiểm tra chéo');
+                else if (!imgUrl && !complex) trace.push('câu đơn giản → bỏ qua kiểm tra');
                 refreshAcct();
                 return { ...extractCard(answer), file: null, trace: trace.join(' → ') + ' · tính vào tài khoản Puter của bạn' };
             } catch (e) { throw new Error((e && (e.message || (e.error && e.error.message))) || 'Puter báo lỗi — bạn có thể đã hủy đăng nhập hoặc hết hạn mức. Hãy thử lại.'); }
@@ -1230,6 +1290,13 @@ button,a,label,select{touch-action:manipulation}
         };
         function initChatTools() {
             document.getElementById('history-search').oninput = renderHistory;
+            const persist = () => LS.set('omni_settings', settings), mSel = document.getElementById('opt-mode'), qBtn = document.getElementById('opt-quality'), wBtn = document.getElementById('opt-web');
+            const paint = () => { mSel.value = settings.studyMode; qBtn.textContent = settings.quality === 'good' ? '🎯 Chất lượng' : '⚡ Nhanh'; qBtn.title = 'Chất lượng: model mạnh hơn và luôn kiểm tra chéo (tốn hạn mức Puter hơn)'; wBtn.textContent = '🌐 Tìm web: ' + (settings.webSearch ? 'bật' : 'tắt'); wBtn.classList.toggle('text-emerald-500', !!settings.webSearch); };
+            mSel.onchange = () => { settings.studyMode = mSel.value; persist(); };
+            qBtn.onclick = () => { settings.quality = settings.quality === 'good' ? 'fast' : 'good'; persist(); paint(); };
+            wBtn.onclick = () => { settings.webSearch = !settings.webSearch; persist(); paint(); };
+            paint();
+            document.getElementById('fb-cancel').onclick = () => { const m = document.getElementById('fb-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
             const ex = document.getElementById('chat-export');
             ex.onchange = () => {
                 const ms = curSession().messages;
@@ -1402,13 +1469,14 @@ button,a,label,select{touch-action:manipulation}
             if (isUser) {
                 row.innerHTML = `<div class="max-w-xl rounded-2xl p-4 bg-emerald-600 text-white shadow-sm"><div class="whitespace-pre-wrap leading-relaxed">${esc(text)}</div>${media}</div>`;
             } else {
-                row.innerHTML = `<div class="max-w-2xl rounded-2xl p-4 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm border border-slate-200/80 dark:border-slate-700/80"><div class="font-semibold text-emerald-600 dark:text-emerald-400 mb-1 flex items-center gap-2"><i class="fa-solid fa-robot"></i> <b>Lumi AI</b></div><div class="md leading-relaxed">${renderMd(text)}</div>${media}<div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 mt-2">${meta.trace ? `<span>🧩 ${esc(meta.trace)}</span>` : ''}<button data-copy title="Sao chép">📋</button><button data-speak title="Đọc to">🔊</button><button data-regen title="Tạo lại câu trả lời" class="hidden">🔄</button><span>${new Date(meta.ts || Date.now()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</span><select data-dl class="bg-transparent text-xs text-slate-400 hover:text-emerald-500 cursor-pointer"><option value="">⬇ Tải xuống</option><option value="pdf">PDF</option><option value="doc">Word (.doc)</option><option value="txt">Văn bản (.txt)</option><option value="md">Markdown (.md)</option></select></div><div class="card-slot"></div></div>`;
+                row.innerHTML = `<div class="max-w-2xl rounded-2xl p-4 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm border border-slate-200/80 dark:border-slate-700/80"><div class="font-semibold text-emerald-600 dark:text-emerald-400 mb-1 flex items-center gap-2"><i class="fa-solid fa-robot"></i> <b>Lumi AI</b></div><div class="md leading-relaxed">${renderMd(text)}</div>${media}<div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 mt-2">${meta.trace ? `<span>🧩 ${esc(meta.trace)}</span>` : ''}<button data-copy title="Sao chép">📋</button><button data-speak title="Đọc to">🔊</button><button data-regen title="Tạo lại câu trả lời" class="hidden">🔄</button><button data-fb title="Báo câu trả lời chưa tốt">👎</button><span>${new Date(meta.ts || Date.now()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</span><select data-dl class="bg-transparent text-xs text-slate-400 hover:text-emerald-500 cursor-pointer"><option value="">⬇ Tải xuống</option><option value="pdf">PDF</option><option value="doc">Word (.doc)</option><option value="txt">Văn bản (.txt)</option><option value="md">Markdown (.md)</option></select></div><div class="card-slot"></div></div>`;
                 if (meta.card) row.querySelector('.card-slot').appendChild(renderCard(meta.card));
                 enhanceCode(row);
                 row.querySelector('[data-dl]').onchange = e => { exportAnswer(e.target.value, text); e.target.value = ''; };
                 row.querySelector('[data-copy]').onclick = e => { navigator.clipboard.writeText(text); e.target.textContent = '✅'; setTimeout(() => e.target.textContent = '📋', 1200); };
                 row.querySelector('[data-speak]').onclick = () => speak(text);
                 row.querySelector('[data-regen]').onclick = regenerate;
+                row.querySelector('[data-fb]').onclick = () => openFeedback(row, text, meta.trace);
             }
             chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
             if (!isUser) chat.querySelectorAll('[data-regen]').forEach((b, i, a) => b.classList.toggle('hidden', i !== a.length - 1));
