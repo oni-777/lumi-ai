@@ -94,6 +94,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             <!-- Danh sách lịch sử chat -->
             <div class="px-4 py-2">
                 <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Lịch sử học tập</div>
+                <input id="history-search" placeholder="Tìm đoạn chat..." class="w-full mb-2 px-3 py-1.5 rounded-lg text-xs bg-slate-800/60 text-slate-200 placeholder-slate-500 border border-slate-700 focus:outline-none">
                 <div id="chat-history-list" class="space-y-1 overflow-y-auto max-h-60 pr-1"></div>
             </div>
         </div>
@@ -115,6 +116,15 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
                 <span id="study-timer" class="font-mono text-emerald-400 font-bold">00:00:00</span>
             </div>
         </div>
+    
+        <div class="relative border-t border-slate-800 p-3">
+            <button id="acct-chip" class="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-slate-800/60 text-left">
+                <span id="acct-avatar" class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-semibold">K</span>
+                <span class="flex-1 min-w-0"><span id="acct-name" class="block text-sm text-slate-100 truncate">Khách</span><span id="acct-sub" class="block text-xs text-slate-400 truncate">Chưa đăng nhập</span></span>
+                <i class="fa-solid fa-chevron-up text-xs text-slate-400"></i>
+            </button>
+            <div id="acct-menu" class="hidden absolute bottom-16 left-3 right-3 z-40 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xl border border-slate-200 dark:border-slate-700 p-1 text-sm"></div>
+        </div>
     </aside>
 
     <!-- MAIN CHAT AREA (Cột 2) -->
@@ -133,6 +143,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
                 </span>
                 <button id="tp-toggle" class="hidden xl:inline-flex text-slate-500 hover:text-emerald-500 p-2 rounded-lg" title="Thu gọn / mở cột công cụ bên phải"></button>
                 <button id="tools-btn" class="xl:hidden text-slate-500 hover:text-emerald-500 p-2" title="Công cụ học tập">🍅</button>
+                <select id="chat-export" class="bg-transparent text-xs text-slate-500 hover:text-emerald-500 cursor-pointer" title="Xuất cả cuộc trò chuyện"><option value="">⬇ Xuất chat</option><option value="pdf">PDF</option><option value="doc">Word (.doc)</option><option value="txt">Văn bản (.txt)</option><option value="md">Markdown (.md)</option></select>
                 <div id="auth-box" class="flex items-center gap-2 text-xs"></div>
                 <button id="settings-btn" class="text-slate-500 hover:text-emerald-500 p-2 rounded-lg" title="Cài đặt AI"><i class="fa-solid fa-gear"></i></button>
             </div>
@@ -162,7 +173,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
                 </label>
 
                 <!-- Ô nhập tin nhắn -->
-                <textarea id="user-input" rows="1" placeholder="Nhập câu hỏi, yêu cầu giải bài tập hoặc tạo tài liệu..." class="flex-1 bg-transparent border-0 focus:ring-0 resize-none max-h-32 py-2.5 text-slate-800 dark:text-slate-100 placeholder-slate-400 text-sm"></textarea>
+                <button id="mic-btn" type="button" class="hidden text-slate-400 hover:text-emerald-500 px-2" title="Nói để nhập (Chrome/Edge/Safari)">🎤</button><textarea id="user-input" rows="1" placeholder="Nhập câu hỏi, yêu cầu giải bài tập hoặc tạo tài liệu..." class="flex-1 bg-transparent border-0 focus:ring-0 resize-none max-h-32 py-2.5 text-slate-800 dark:text-slate-100 placeholder-slate-400 text-sm"></textarea>
 
                 <!-- Nút Gửi -->
                 <button id="send-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl font-medium transition shadow-md shadow-emerald-900/10 flex items-center justify-center">
@@ -485,9 +496,12 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         }
 
         // ===== Lưu trữ & tiện ích =====
+        const ACTIVE = localStorage.getItem('omni_active') || '';
+        const PER = ['omni_sessions', 'omni_reviews', 'omni_goal', 'omni_days', 'omni_deleted', 'omni_meta', 'omni_pomodays', 'omni_pomo', 'omni_pomocfg', 'omni_lb'];
+        const nsKey = k => (ACTIVE && PER.includes(k)) ? 'omni_u_' + ACTIVE + '_' + k.slice(5) : k;
         const LS = {
-            get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-            set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} touch(k); schedulePush(k); }
+            get(k, d) { try { const v = localStorage.getItem(nsKey(k)); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+            set(k, v) { try { localStorage.setItem(nsKey(k), JSON.stringify(v)); } catch (e) {} touch(k); schedulePush(k); }
         };
         const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         const today = () => iso(new Date());
@@ -516,6 +530,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         function loadState() {
             const dq = new URLSearchParams(location.search).get('dev'); if (dq === '1') LS.set('omni_dev', true); if (dq === '0') LS.set('omni_dev', false);
             settings = Object.assign(settings, LS.get('omni_settings', {}));
+            if (settings.mode === 'gateway' && !GW_READY) settings.mode = 'puter';
             appState.sessions = LS.get('omni_sessions', {});
             appState.studySeconds = LS.get('omni_days', {})[today()] || 0;
         }
@@ -532,6 +547,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             renderHistory(); initPomodoro(); initGoal(); initReviews(); updateModeLabel(); renderAuth(); initGoogle();
             window.addEventListener('beforeunload', saveStudyTime);
             document.getElementById('settings-btn').onclick = openSettings;
+            initChatTools(); renderAcct(); initAcct(); syncProfile();
             applyTheme(); initThemeUI(); initStudyModal(); initSettingsTabs(); initCollapse();
             const sb = document.getElementById('sidebar'), tp = document.getElementById('tools-panel');
             const closeSb = () => { sb.classList.add('hidden'); sb.classList.remove('flex'); };
@@ -608,7 +624,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             SET_KEYS.forEach(k => document.getElementById('set-' + k).value = settings[k]);
             renderProviders(); syncSettingsUI();
             const dev = LS.get('omni_dev', false);
-            [...document.getElementById('set-mode').options].forEach(o => { o.hidden = o.disabled = ['demo', 'openai', 'multi', 'backend'].includes(o.value) && !dev; });
+            [...document.getElementById('set-mode').options].forEach(o => { o.hidden = o.disabled = (['demo', 'openai', 'multi', 'backend'].includes(o.value) && !dev) || (o.value === 'gateway' && !GW_READY); });
             document.getElementById('set-stats').classList.toggle('hidden', !(dev && auth && auth.user.admin));
             showSettingsTab(settingsTab);
             const m = document.getElementById('settings-modal'); m.classList.remove('hidden'); m.classList.add('flex');
@@ -616,7 +632,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         function closeSettings() { const m = document.getElementById('settings-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function saveSettings() {
             SET_KEYS.forEach(k => settings[k] = document.getElementById('set-' + k).value.trim());
-            settings.providers = collectProviders(); LS.set('omni_settings', settings); closeSettings(); updateModeLabel();
+            settings.providers = collectProviders(); LS.set('omni_settings', settings); closeSettings(); updateModeLabel(); renderAcct();
         }
         function updateModeLabel() {
             const el = document.getElementById('realtime-status'); if (!el) return;
@@ -685,8 +701,9 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         function curSession() { return appState.sessions[appState.currentSessionId] ||= { title: 'Đoạn chat mới', ts: Date.now(), messages: [] }; }
         function renderHistory() {
             const el = document.getElementById('chat-history-list'), S = appState.sessions;
-            const ids = Object.keys(S).sort((a, b) => S[b].ts - S[a].ts);
-            el.innerHTML = ids.length ? ids.map(id => `<div class="group flex items-center gap-1 text-sm p-2 rounded-lg cursor-pointer ${id === appState.currentSessionId ? 'bg-slate-800 text-white' : 'hover:bg-slate-800/50 text-slate-400'}" onclick="openSession('${id}')"><span class="truncate flex-1">💬 ${esc(S[id].title)}</span><button class="opacity-0 group-hover:opacity-100 hover:text-red-400" title="Xóa" onclick="event.stopPropagation();deleteSession('${id}')">×</button></div>`).join('') : '<div class="text-xs text-slate-500 p-2">Chưa có đoạn chat nào.</div>';
+            const q = ((document.getElementById('history-search') || {}).value || '').trim().toLowerCase();
+            const ids = Object.keys(S).sort((a, b) => S[b].ts - S[a].ts).filter(id => !q || S[id].title.toLowerCase().includes(q) || S[id].messages.some(m => (m.text || '').toLowerCase().includes(q)));
+            el.innerHTML = ids.length ? ids.map(id => `<div class="group flex items-center gap-1 text-sm p-2 rounded-lg cursor-pointer ${id === appState.currentSessionId ? 'bg-slate-800 text-white' : 'hover:bg-slate-800/50 text-slate-400'}" onclick="openSession('${id}')"><span class="truncate flex-1">💬 ${esc(S[id].title)}</span><button class="opacity-60 md:opacity-0 md:group-hover:opacity-100 hover:text-emerald-400" title="Đổi tên" onclick="event.stopPropagation();renameSession('${id}')">✎</button><button class="opacity-60 md:opacity-0 md:group-hover:opacity-100 hover:text-red-400" title="Xóa" onclick="event.stopPropagation();deleteSession('${id}')">×</button></div>`).join('') : '<div class="text-xs text-slate-500 p-2">Chưa có đoạn chat nào.</div>';
         }
         window.openSession = function(id) {
             if (!appState.sessions[id]) return;
@@ -856,7 +873,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         let pushTimer = 0, applying = false, lastPull = 0;
         const SYNCED = ['omni_sessions', 'omni_reviews', 'omni_goal', 'omni_days', 'omni_deleted'];
         const gw = path => GATEWAY_URL.replace(/\/$/, '') + path;
-        function touch(k) { if (applying || (k !== 'omni_reviews' && k !== 'omni_goal')) return; const m = LS.get('omni_meta', {}); m[k] = Date.now(); localStorage.setItem('omni_meta', JSON.stringify(m)); }
+        function touch(k) { if (applying || (k !== 'omni_reviews' && k !== 'omni_goal')) return; const m = LS.get('omni_meta', {}); m[k] = Date.now(); localStorage.setItem(nsKey('omni_meta'), JSON.stringify(m)); }
         function schedulePush(k) { if (applying || !auth || !GW_READY || !SYNCED.includes(k)) return; clearTimeout(pushTimer); pushTimer = setTimeout(pushSync, 3000); }
         function setSyncStatus(t, ok) { const e = document.getElementById('sync-ico'); if (e) { e.title = t; e.style.opacity = ok ? 1 : 0.4; } }
         const collectLocal = () => ({ sessions: LS.get('omni_sessions', {}), reviews: LS.get('omni_reviews', []), goal: LS.get('omni_goal', 120), days: LS.get('omni_days', {}), deleted: LS.get('omni_deleted', {}), meta: LS.get('omni_meta', {}) });
@@ -893,7 +910,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         }
         async function logout() {
             await pushSync();
-            if (confirm('Xóa lịch sử chat đã lưu trên thiết bị này? (Dữ liệu vẫn còn trong tài khoản của bạn.)')) { ['omni_sessions', 'omni_reviews', 'omni_goal', 'omni_days', 'omni_deleted', 'omni_meta'].forEach(k => localStorage.removeItem(k)); appState.studySeconds = 0; }
+            if (confirm('Xóa lịch sử chat đã lưu trên thiết bị này? (Dữ liệu vẫn còn trong tài khoản của bạn.)')) { ['omni_sessions', 'omni_reviews', 'omni_goal', 'omni_days', 'omni_deleted', 'omni_meta'].forEach(k => localStorage.removeItem(nsKey(k))); appState.studySeconds = 0; }
             auth = null; LS.set('omni_auth', null); location.reload();
         }
 
@@ -947,6 +964,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
                         trace.push(`${M} sửa lại ✏️`);
                     }
                 } else if (!complex) trace.push('câu đơn giản → bỏ qua kiểm tra');
+                refreshAcct();
                 return { ...extractCard(answer), file: null, trace: trace.join(' → ') + ' · tính vào tài khoản Puter của bạn' };
             } catch (e) { throw new Error((e && (e.message || (e.error && e.error.message))) || 'Puter báo lỗi — bạn có thể đã hủy đăng nhập hoặc hết hạn mức. Hãy thử lại.'); }
         }
@@ -1141,6 +1159,99 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
 
         const histMsg = m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: (m.text || (m.hasImage ? '[Đã gửi một ảnh]' : m.fileName ? `[Đã gửi tệp: ${m.fileName}]` : '(trống)')).slice(0, 1500) });
 
+        // ===== Công cụ trong khung chat: đọc to, tạo lại, đổi tên, xuất chat, giọng nói =====
+        function speak(t) {
+            if (!window.speechSynthesis) return alert('Trình duyệt chưa hỗ trợ đọc to.');
+            if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
+            const u = new SpeechSynthesisUtterance(t.replace(/```[\s\S]*?```/g, ' (đoạn code) ').replace(/[#*_`>|]/g, '')); u.lang = 'vi-VN'; speechSynthesis.speak(u);
+        }
+        function regenerate() {
+            if (appState.isGenerating) return;
+            const msgs = curSession().messages; let i = msgs.length - 1;
+            while (i >= 0 && msgs[i].sender !== 'user') i--;
+            if (i < 0) return;
+            if (!msgs[i].text) return alert('Tin nhắn này chỉ có ảnh hoặc tệp, hãy gửi lại để hỏi lại.');
+            const text = msgs[i].text; msgs.length = i;
+            LS.set('omni_sessions', appState.sessions); openSession(appState.currentSessionId);
+            document.getElementById('user-input').value = text; handleSendMessage();
+        }
+        window.renameSession = function(id) {
+            const ss = appState.sessions[id]; if (!ss) return;
+            const t = prompt('Tên mới cho đoạn chat:', ss.title);
+            if (t && t.trim()) { ss.title = t.trim().slice(0, 60); LS.set('omni_sessions', appState.sessions); renderHistory(); }
+        };
+        function initChatTools() {
+            document.getElementById('history-search').oninput = renderHistory;
+            const ex = document.getElementById('chat-export');
+            ex.onchange = () => {
+                const ms = curSession().messages;
+                if (ex.value && ms.length) exportAnswer(ex.value, ms.map(m => (m.sender === 'user' ? '## Bạn\n' : '## Lumi AI\n') + (m.text || '(ảnh/tệp đính kèm)')).join('\n\n'));
+                else if (ex.value) alert('Chưa có nội dung để xuất.');
+                ex.value = '';
+            };
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = document.getElementById('mic-btn');
+            if (SR) {
+                mic.classList.remove('hidden'); let rec = null;
+                mic.onclick = () => {
+                    if (rec) { rec.stop(); return; }
+                    rec = new SR(); rec.lang = 'vi-VN'; rec.interimResults = true;
+                    const inp = document.getElementById('user-input'), base = inp.value;
+                    rec.onresult = e => { inp.value = (base ? base + ' ' : '') + [...e.results].map(r => r[0].transcript).join(''); };
+                    rec.onend = () => { rec = null; mic.textContent = '🎤'; }; rec.onerror = () => {};
+                    rec.start(); mic.textContent = '⏹️';
+                };
+            }
+        }
+
+        // ===== Tài khoản ở góc dưới bên trái (đăng nhập Puter bằng Google / Microsoft / Apple, dữ liệu tách theo tài khoản) =====
+        const acct = { name: '' };
+        function renderAcct() {
+            const g = settings.mode === 'gateway' && auth ? auth.user : null, n = g ? g.name : acct.name;
+            document.getElementById('acct-avatar').textContent = (n || 'K')[0].toUpperCase();
+            document.getElementById('acct-name').textContent = n || 'Khách';
+            document.getElementById('acct-sub').textContent = g ? 'Google' : acct.name ? 'Puter · miễn phí' : 'Chưa đăng nhập';
+        }
+        async function refreshAcct() {
+            if (!window.puter || !puter.auth) return;
+            let u = null; try { if (await puter.auth.isSignedIn()) u = await puter.auth.getUser(); } catch (e) {}
+            acct.name = u ? String(u.username || u.email || 'Puter') : ''; renderAcct();
+        }
+        async function syncProfile(force) {
+            if (settings.mode !== 'puter') return;
+            await refreshAcct();
+            const want = acct.name ? 'p_' + acct.name.replace(/\W/g, '_') : '';
+            if (want === ACTIVE) { sessionStorage.removeItem('omni_reloaded'); return; }
+            if (!force && sessionStorage.getItem('omni_reloaded')) return;
+            if (want) {
+                const profs = LS.get('omni_profiles', {}); profs[want] = acct.name; LS.set('omni_profiles', profs);
+                if (ACTIVE === '' && !localStorage.getItem('omni_u_' + want + '_sessions') && localStorage.getItem('omni_sessions') && confirm(`Gán lịch sử chat và dữ liệu học tập đang có trên thiết bị này cho tài khoản "${acct.name}"?\nOK = giữ lại · Hủy = bắt đầu trống (dữ liệu cũ vẫn còn ở chế độ Khách).`))
+                    PER.forEach(k => { const v = localStorage.getItem(k); if (v !== null) localStorage.setItem('omni_u_' + want + '_' + k.slice(5), v); });
+            }
+            localStorage.setItem('omni_active', want); sessionStorage.setItem('omni_reloaded', '1'); location.reload();
+        }
+        function initAcct() {
+            const chip = document.getElementById('acct-chip'), menu = document.getElementById('acct-menu');
+            const item = (a, t) => `<button data-a="${a}" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">${t}</button>`;
+            const build = () => {
+                const others = Object.values(LS.get('omni_profiles', {})).filter(n => n !== acct.name), g = settings.mode === 'gateway' && auth;
+                menu.innerHTML = `<div class="px-3 py-2 text-xs text-slate-500">${g ? 'Google: <b>' + esc(auth.user.name) + '</b>' : acct.name ? 'Đang đăng nhập: <b>' + esc(acct.name) + '</b>' : 'Bạn đang dùng với tư cách khách'}</div>` +
+                    (others.length ? '<div class="px-3 pt-1 text-xs text-slate-400">Tài khoản khác trên thiết bị này</div>' + others.map(n => item('switch', '👤 ' + esc(n))).join('') : '') +
+                    (settings.mode === 'puter' ? item('signin', acct.name ? '🔁 Đăng nhập tài khoản khác' : '🔐 Đăng nhập (Google / Microsoft / Apple)') : '') +
+                    (acct.name || g ? item('signout', '🚪 Đăng xuất') : '') + item('settings', '⚙️ Cài đặt') + item('terms', '🔒 Điều khoản &amp; quyền riêng tư');
+            };
+            chip.onclick = e => { e.stopPropagation(); build(); menu.classList.toggle('hidden'); };
+            document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.classList.add('hidden'); });
+            menu.onclick = async e => {
+                const b = e.target.closest('button'); if (!b) return; menu.classList.add('hidden'); const a = b.dataset.a;
+                if (a === 'settings') return openSettings();
+                if (a === 'terms') { settingsTab = 'privacy'; return openSettings(); }
+                if (a === 'signout') { if (settings.mode === 'gateway' && auth) return logout(); try { await puter.auth.signOut(); } catch (err) {} return syncProfile(true); }
+                if (!window.puter || location.protocol === 'file:') return alert('Cần mở trang qua địa chỉ web (không mở trực tiếp file) để đăng nhập Puter.');
+                try { if (acct.name) await puter.auth.signOut(); await puter.auth.signIn(); } catch (err) { return; }
+                syncProfile(true);
+            };
+        }
+
         function createLive() {
             const chat = document.getElementById('chat-container'), row = document.createElement('div');
             row.className = 'flex justify-start mb-4';
@@ -1243,14 +1354,18 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             if (isUser) {
                 row.innerHTML = `<div class="max-w-xl rounded-2xl p-4 bg-emerald-600 text-white shadow-sm"><div class="whitespace-pre-wrap leading-relaxed">${esc(text)}</div>${media}</div>`;
             } else {
-                row.innerHTML = `<div class="max-w-2xl rounded-2xl p-4 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm border border-slate-200/80 dark:border-slate-700/80"><div class="font-semibold text-emerald-600 dark:text-emerald-400 mb-1 flex items-center gap-2"><i class="fa-solid fa-robot"></i> <b>Lumi AI</b></div><div class="md leading-relaxed">${renderMd(text)}</div>${media}<div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 mt-2">${meta.trace ? `<span>🧩 ${esc(meta.trace)}</span>` : ''}<select data-dl class="bg-transparent text-xs text-slate-400 hover:text-emerald-500 cursor-pointer"><option value="">⬇ Tải xuống</option><option value="pdf">PDF</option><option value="doc">Word (.doc)</option><option value="txt">Văn bản (.txt)</option><option value="md">Markdown (.md)</option></select></div><div class="card-slot"></div></div>`;
+                row.innerHTML = `<div class="max-w-2xl rounded-2xl p-4 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm border border-slate-200/80 dark:border-slate-700/80"><div class="font-semibold text-emerald-600 dark:text-emerald-400 mb-1 flex items-center gap-2"><i class="fa-solid fa-robot"></i> <b>Lumi AI</b></div><div class="md leading-relaxed">${renderMd(text)}</div>${media}<div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 mt-2">${meta.trace ? `<span>🧩 ${esc(meta.trace)}</span>` : ''}<button data-copy title="Sao chép">📋</button><button data-speak title="Đọc to">🔊</button><button data-regen title="Tạo lại câu trả lời" class="hidden">🔄</button><span>${new Date(meta.ts || Date.now()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</span><select data-dl class="bg-transparent text-xs text-slate-400 hover:text-emerald-500 cursor-pointer"><option value="">⬇ Tải xuống</option><option value="pdf">PDF</option><option value="doc">Word (.doc)</option><option value="txt">Văn bản (.txt)</option><option value="md">Markdown (.md)</option></select></div><div class="card-slot"></div></div>`;
                 if (meta.card) row.querySelector('.card-slot').appendChild(renderCard(meta.card));
                 enhanceCode(row);
                 row.querySelector('[data-dl]').onchange = e => { exportAnswer(e.target.value, text); e.target.value = ''; };
+                row.querySelector('[data-copy]').onclick = e => { navigator.clipboard.writeText(text); e.target.textContent = '✅'; setTimeout(() => e.target.textContent = '📋', 1200); };
+                row.querySelector('[data-speak]').onclick = () => speak(text);
+                row.querySelector('[data-regen]').onclick = regenerate;
             }
             chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
+            if (!isUser) chat.querySelectorAll('[data-regen]').forEach((b, i, a) => b.classList.toggle('hidden', i !== a.length - 1));
             if (save) {
-                curSession().messages.push({ sender, text, card: meta.card || null, generatedFile: meta.generatedFile || null, fileName: fname || null, hasImage: !!(meta.image || meta.hasImage), trace: meta.trace || null });
+                curSession().messages.push({ sender, text, ts: meta.ts || Date.now(), card: meta.card || null, generatedFile: meta.generatedFile || null, fileName: fname || null, hasImage: !!(meta.image || meta.hasImage), trace: meta.trace || null });
                 LS.set('omni_sessions', appState.sessions); renderHistory();
             }
         }
