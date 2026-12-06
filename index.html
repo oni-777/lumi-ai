@@ -292,6 +292,7 @@ button,a,label,select{touch-action:manipulation}
             <p>Lumi AI là dự án cá nhân do một người làm và duy trì. Trang hoàn toàn miễn phí. Nếu thấy hữu ích và muốn góp một chút cho chi phí duy trì và phát triển, bạn có thể ủng hộ. Việc này hoàn toàn tự nguyện.</p>
             <img id="donate-qr" alt="Mã QR ủng hộ" class="mx-auto w-48 h-48 object-contain rounded-lg bg-white">
             <a id="donate-go" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 text-white">Mở trang ủng hộ</a>
+            <div><button id="donate-done" class="text-xs text-emerald-600 underline">Mình đã ủng hộ rồi ✓</button></div>
             <div><button id="donate-close" class="text-xs text-slate-500 underline">Đóng</button></div>
         </div>
     </div>
@@ -358,14 +359,14 @@ button,a,label,select{touch-action:manipulation}
                 <label class="flex items-start gap-2 text-sm"><input id="sync-on" type="checkbox" class="mt-1"> Đồng bộ lịch sử chat và dữ liệu học giữa các thiết bị (lưu trong kho dữ liệu của chính tài khoản Puter của bạn)</label>
                 <button id="sync-now" type="button" class="text-sm text-emerald-600 underline">☁️ Đồng bộ ngay</button>
                 <button id="set-stats" class="hidden block text-xs text-emerald-600 underline">Thống kê (admin)</button>
-                <button id="set-wipe" type="button" class="block text-sm text-red-500 underline">Xóa dữ liệu đồng bộ trên máy chủ</button>
+                <button id="set-wipe" type="button" class="block text-sm text-red-500 underline">Xóa dữ liệu đồng bộ và xếp hạng của tôi trên đám mây</button>
                 <button id="local-wipe" type="button" class="block text-sm text-red-500 underline">Xóa toàn bộ dữ liệu trên thiết bị này</button>
                 <p class="text-xs text-slate-500">Xóa dữ liệu trên thiết bị sẽ mất lịch sử chat, mục tiêu, lịch ôn, hình nền và cài đặt đã lưu ở trình duyệt này.</p>
             </div>
             <div data-pane="privacy" class="hidden space-y-3 text-sm leading-relaxed">
                 <div class="font-semibold">Quyền riêng tư</div>
                 <p><b>Dữ liệu lưu trên thiết bị của bạn.</b> Lịch sử chat, mục tiêu học, lịch ôn tập, thời gian học, cài đặt và hình nền được lưu trong trình duyệt. Xóa dữ liệu trình duyệt hoặc dùng nút trong tab "Tài khoản &amp; dữ liệu" để xóa.</p>
-                <p><b>Chế độ miễn phí (Puter).</b> Bạn đăng nhập trên cửa sổ của Puter (Google, Microsoft hoặc Apple). Lumi AI không nhận mật khẩu của bạn. Nội dung bạn gửi được chuyển tới Puter và nhà cung cấp model AI để tạo câu trả lời, và chi phí tính vào tài khoản Puter của bạn. Chính sách của Puter áp dụng cho phần này. Khi bạn đăng nhập Puter và bật đồng bộ, lịch sử chat và dữ liệu học được lưu trong kho dữ liệu của chính tài khoản Puter của bạn (Lumi không giữ bản sao); bạn tắt đồng bộ trong Cài đặt → Tài khoản &amp; dữ liệu.</p>
+                <p><b>Chế độ miễn phí (Puter).</b> Bạn đăng nhập trên cửa sổ của Puter (Google, Microsoft hoặc Apple). Lumi AI không nhận mật khẩu của bạn. Nội dung bạn gửi được chuyển tới Puter và nhà cung cấp model AI để tạo câu trả lời, và chi phí tính vào tài khoản Puter của bạn. Chính sách của Puter áp dụng cho phần này. Khi bạn đăng nhập Puter và bật đồng bộ, lịch sử chat và dữ liệu học được lưu trong kho dữ liệu của chính tài khoản Puter của bạn (Lumi không giữ bản sao); bạn tắt đồng bộ trong Cài đặt → Tài khoản &amp; dữ liệu. Bảng xếp hạng (nếu được bật) chỉ lưu biệt danh và thời gian học của bạn khi bạn tự bật tham gia; dữ liệu này nằm trên dịch vụ Puter của chủ trang và bạn xóa được bằng nút cùng tab.</p>
                 <p><b>Chế độ máy chủ Lumi (nếu được bật).</b> Khi đăng nhập Google, máy chủ nhận email, tên và ảnh đại diện để xác thực và đếm lượt dùng. Nội dung chat được chuyển tới nhà cung cấp model để trả lời. Lịch sử chat, mục tiêu và lịch ôn có thể được đồng bộ lên máy chủ để dùng trên nhiều thiết bị. Bảng xếp hạng chỉ hiện biệt danh và thời gian học của bạn khi bạn tự bật tham gia. Bạn xóa dữ liệu trên máy chủ bất cứ lúc nào bằng nút trong tab "Tài khoản &amp; dữ liệu".</p>
                 <p><b>Chế độ dùng API key riêng (nâng cao).</b> Key lưu trong trình duyệt của bạn và nội dung chat được gửi thẳng tới nhà cung cấp bạn chọn.</p>
                 <p><b>Tìm web và phản hồi.</b> Khi bật "Tìm web", câu hỏi của bạn được gửi tới dịch vụ tìm kiếm của nhà cung cấp model. Nút 👎 chỉ soạn sẵn nội dung phản hồi và chỉ gửi khi chính bạn bấm Gửi.</p>
@@ -566,12 +567,13 @@ button,a,label,select{touch-action:manipulation}
         // === CẤU HÌNH CHO CHỦ TRANG WEB: điền 2 giá trị này sau khi triển khai thư mục gateway/ ===
         const GATEWAY_URL = 'https://YOUR-GATEWAY.example.com';
         const GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+        const LEADERBOARD_URL = '';  // địa chỉ worker Puter của bảng xếp hạng, ví dụ 'https://lumi-lb.puter.work' (xem leaderboard/lumi-leaderboard.worker.js). Để trống nếu chưa bật
         const DONATE_URL = '';  // link ủng hộ (Ko-fi, Buy Me a Coffee, PayPal.me...), bắt đầu bằng https://. Để trống nếu chưa có
         const DONATE_QR = '';   // đường dẫn ảnh mã QR ủng hộ, ví dụ 'donate-qr.png' (để cùng thư mục với index.html). Để trống nếu không dùng
         const CONTACT_EMAIL = '';  // email liên hệ hiển thị trong mục Điều khoản & quyền riêng tư
         const GW_READY = !/YOUR[-_]/.test(GATEWAY_URL + GOOGLE_CLIENT_ID);
         let auth = LS.get('omni_auth', null);
-        let settings = { providers: [], puterModel: 'openai/gpt-5.4-nano', puterChecker: 'google/gemini-2.5-flash', puterVision: 'google/gemini-2.5-flash', puterQuality: 'google/gemini-2.5-flash', puterSearch: 'perplexity/sonar', puterPromptSolver: '', puterPromptChecker: '', puterPromptVision: '', quality: 'fast', webSearch: false, studyMode: 'general', syncOn: true, mode: GW_READY ? 'gateway' : 'puter', baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-4o-mini', backendUrl: API_BASE_URL };
+        let settings = { providers: [], puterModel: 'openai/gpt-5.4-nano', puterChecker: 'google/gemini-2.5-flash', puterVision: 'google/gemini-2.5-flash', puterQuality: 'google/gemini-2.5-flash', puterSearch: 'perplexity/sonar', puterPromptSolver: '', puterPromptChecker: '', puterPromptVision: '', quality: 'fast', webSearch: false, studyMode: 'general', syncOn: true, donate: {}, mode: GW_READY ? 'gateway' : 'puter', baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-4o-mini', backendUrl: API_BASE_URL };
         const INTERVALS = [1, 3, 7];
         const CARD_HINT = '\n\nHãy trả lời ngắn gọn, rồi kèm MỘT khối ```json đúng định dạng: {"type":"quiz","items":[{"q":"","options":["","","",""],"answer":0,"explain":""}]} — hoặc nếu là flashcard: {"type":"flashcard","items":[{"front":"","back":""}]}';
         const DEMO = {
@@ -639,9 +641,13 @@ button,a,label,select{touch-action:manipulation}
                 } catch (e) { alert(e.message); }
             };
             document.getElementById('set-wipe').onclick = async () => {
-                if (!auth) return alert('Hãy đăng nhập trước.');
-                if (!confirm('Xóa toàn bộ dữ liệu đồng bộ của bạn trên máy chủ? Dữ liệu trên thiết bị này vẫn còn (đăng xuất để ngừng đồng bộ).')) return;
-                try { const r = await fetch(gw('/v1/sync'), { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + auth.token } }); alert(r.ok ? 'Đã xóa dữ liệu trên máy chủ.' : 'Không xóa được, thử lại sau.'); } catch (e) { alert('Không kết nối được máy chủ.'); }
+                const viaPuter = settings.mode === 'puter' && window.puter && acct.name;
+                if (!viaPuter && !auth) return alert('Hãy đăng nhập trước.');
+                if (!confirm('Xóa toàn bộ dữ liệu đồng bộ và dữ liệu xếp hạng của bạn trên đám mây? Dữ liệu trên thiết bị này vẫn còn (tắt đồng bộ hoặc đăng xuất để ngừng đồng bộ).')) return;
+                try {
+                    if (viaPuter) { const keys = (await puter.kv.list()) || []; await Promise.all(keys.map(k => puter.kv.del(String(k)))); if (LEADERBOARD_URL) await lbFetch('/v1/profile', { method: 'DELETE' }); LS.set('omni_lb', {}); alert('Đã xóa dữ liệu đồng bộ trên tài khoản Puter của bạn.'); }
+                    else { const r = await fetch(gw('/v1/sync'), { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + auth.token } }); alert(r.ok ? 'Đã xóa dữ liệu trên máy chủ.' : 'Không xóa được, thử lại sau.'); }
+                } catch (e) { alert('Không xóa được, thử lại sau.'); }
             };
             document.getElementById('set-close').onclick = closeSettings;
             document.getElementById('set-save').onclick = saveSettings;
@@ -951,7 +957,7 @@ button,a,label,select{touch-action:manipulation}
         let pushTimer = 0, applying = false, lastPull = 0;
         const SYNCED = ['omni_sessions', 'omni_reviews', 'omni_goal', 'omni_days', 'omni_deleted', 'omni_pomocfg', 'omni_pomodays', 'omni_theme', 'omni_settings'];
         const LWWK = ['omni_reviews', 'omni_goal', 'omni_pomocfg', 'omni_theme', 'omni_settings'];
-        const PREF_KEYS = ['puterModel', 'puterChecker', 'puterVision', 'puterQuality', 'puterSearch', 'puterPromptSolver', 'puterPromptChecker', 'puterPromptVision', 'quality', 'webSearch', 'studyMode'];
+        const PREF_KEYS = ['puterModel', 'puterChecker', 'puterVision', 'puterQuality', 'puterSearch', 'puterPromptSolver', 'puterPromptChecker', 'puterPromptVision', 'quality', 'webSearch', 'studyMode', 'donate'];
         const gw = path => GATEWAY_URL.replace(/\/$/, '') + path;
         function touch(k) { if (applying || !LWWK.includes(k)) return; const m = LS.get('omni_meta', {}); m[k] = Date.now(); localStorage.setItem(nsKey('omni_meta'), JSON.stringify(m)); }
         function schedulePush(k) { if (applying || !SYNCED.includes(k) || !syncKind()) return; clearTimeout(pushTimer); pushTimer = setTimeout(pushSync, 3000); }
@@ -1152,9 +1158,17 @@ button,a,label,select{touch-action:manipulation}
         // ===== Lịch sử học tập & bảng xếp hạng =====
         const fmtDur = sec => { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}g ${m}p` : `${m}p`; };
         const authHdr = () => ({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.token });
-        function reportStudy() {
-            if (!auth || !GW_READY || !LS.get('omni_lb', {}).optin) return Promise.resolve();
-            return fetch(gw('/v1/study'), { method: 'PUT', keepalive: true, headers: authHdr(), body: JSON.stringify({ sec: appState.studySeconds }) }).catch(() => {});
+        let lastReport = 0;
+        const lbKind = () => (LEADERBOARD_URL && settings.mode === 'puter' && acct.name && window.puter) ? 'worker' : (auth && GW_READY) ? 'gateway' : null;
+        function lbFetch(path, opts = {}) {
+            if (lbKind() === 'worker') return puter.workers.exec(LEADERBOARD_URL.replace(/\/$/, '') + path, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+            return fetch(gw(path), { ...opts, headers: { ...authHdr(), ...(opts.headers || {}) } });
+        }
+        function reportStudy(force) {
+            if (!lbKind() || !LS.get('omni_lb', {}).optin) return Promise.resolve();
+            if (!force && Date.now() - lastReport < 110000) return Promise.resolve();
+            lastReport = Date.now();
+            return Promise.resolve(lbFetch('/v1/study', { method: 'PUT', body: JSON.stringify({ sec: appState.studySeconds }) })).catch(() => {});
         }
         function renderStudyHistory() {
             const days = LS.get('omni_days', {}), pd = LS.get('omni_pomodays', {}), keys = [];
@@ -1169,11 +1183,10 @@ button,a,label,select{touch-action:manipulation}
         async function renderRank(period) {
             period = period || 'week'; const el = document.getElementById('pane-rank');
             const note = t => { el.innerHTML = `<div class="text-slate-500 text-sm py-6 text-center">${t}</div>`; };
-            if (!GW_READY) return note('Bảng xếp hạng online cần máy chủ (gateway) — chủ trang web chưa bật.');
-            if (!auth) return note('Hãy đăng nhập Google (góc trên bên phải) để xem và tham gia bảng xếp hạng.');
+            if (!lbKind()) return note(!GW_READY && !LEADERBOARD_URL ? 'Bảng xếp hạng online chưa được chủ trang bật.' : 'Hãy đăng nhập (Puter hoặc Google) để xem và tham gia bảng xếp hạng.');
             note('Đang tải…');
             try {
-                const r = await fetch(gw('/v1/leaderboard?period=' + period), { headers: authHdr() });
+                const r = await lbFetch('/v1/leaderboard?period=' + period);
                 if (!r.ok) throw new Error('Lỗi ' + r.status);
                 const j = await r.json(); LS.set('omni_lb', j.profile);
                 const tabs = [['day', 'Hôm nay'], ['week', 'Tuần này'], ['month', 'Tháng này'], ['all', 'Tất cả']].map(([k, n]) => `<button data-p="${k}" class="px-3 py-1 rounded-lg text-xs ${k === period ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700'}">${n}</button>`).join('');
@@ -1189,9 +1202,9 @@ button,a,label,select{touch-action:manipulation}
                 document.getElementById('lb-save').onclick = async () => {
                     const nick = document.getElementById('lb-nick').value.trim(), optin = document.getElementById('lb-optin').checked;
                     if (optin && nick.length < 2) return alert('Biệt danh cần ít nhất 2 ký tự.');
-                    const s = await fetch(gw('/v1/profile'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ nick, optin }) });
+                    const s = await lbFetch('/v1/profile', { method: 'POST', body: JSON.stringify({ nick, optin }) });
                     if (!s.ok) { let d = ''; try { d = (await s.json()).detail; } catch (e) {} return alert(d || 'Không lưu được.'); }
-                    LS.set('omni_lb', { nick, optin }); await reportStudy(); renderRank(period);
+                    LS.set('omni_lb', { nick, optin }); await reportStudy(true); renderRank(period);
                 };
             } catch (e) { note('Không tải được bảng xếp hạng. Hãy thử lại sau.'); }
         }
@@ -1220,7 +1233,9 @@ button,a,label,select{touch-action:manipulation}
             if (okUrl || DONATE_QR) {
                 document.getElementById('donate-wrap').classList.remove('hidden');
                 const dm = document.getElementById('donate-modal'), closeD = () => { dm.classList.add('hidden'); dm.classList.remove('flex'); };
-                document.getElementById('donate-link').onclick = e => { e.preventDefault(); dm.classList.remove('hidden'); dm.classList.add('flex'); };
+                window.openDonate = () => { dm.classList.remove('hidden'); dm.classList.add('flex'); };
+                document.getElementById('donate-link').onclick = e => { e.preventDefault(); openDonate(); };
+                document.getElementById('donate-done').onclick = () => { markDonated(); closeD(); };
                 document.getElementById('donate-close').onclick = closeD; dm.onclick = e => { if (e.target === dm) closeD(); };
                 const go = document.getElementById('donate-go'); if (okUrl) go.href = DONATE_URL; else go.remove();
                 const qr = document.getElementById('donate-qr'); if (DONATE_QR) qr.src = DONATE_QR; else qr.remove();
@@ -1413,6 +1428,32 @@ button,a,label,select{touch-action:manipulation}
             };
         }
 
+        // ===== Nhắc ủng hộ nhẹ nhàng: 7 ngày/lần nếu chưa ủng hộ, 30 ngày/lần nếu đã ủng hộ =====
+        const donateOn = () => /^https:\/\//.test(DONATE_URL) || !!DONATE_QR;
+        const donateDue = (d, now) => !d.off && !!d.first && now - (d.last || d.first) >= (d.donated ? 30 : 7) * 86400000;
+        const saveDonate = patch => { settings.donate = { ...(settings.donate || {}), ...patch }; LS.set('omni_settings', settings); };
+        function maybeAskDonate() {
+            if (!donateOn() || document.getElementById('donate-banner')) return;
+            const d = settings.donate || {};
+            if (!d.first) { saveDonate({ first: Date.now(), last: Date.now() }); return; }
+            if (donateDue(d, Date.now())) showDonateBanner();
+        }
+        function markDonated() { saveDonate({ donated: true, last: Date.now() }); toast('Cảm ơn bạn đã ủng hộ Lumi! 💚'); setTimeout(() => toast(''), 2500); }
+        function showDonateBanner() {
+            const b = document.createElement('div'); b.id = 'donate-banner';
+            b.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 z-40 rounded-2xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xl border border-slate-200 dark:border-slate-700 p-3 text-sm space-y-2';
+            b.style.width = 'min(28rem, 92vw)';
+            b.innerHTML = '<div>☕ Lumi là dự án miễn phí do một người làm. Nếu thấy hữu ích, bạn có thể góp một chút chi phí duy trì. Hoàn toàn tự nguyện.</div><div class="flex flex-wrap items-center gap-2"><button data-a="go" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">Ủng hộ</button><button data-a="done" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700">Mình đã ủng hộ rồi</button><button data-a="later" class="px-2 py-1.5 text-slate-500">Để sau</button><button data-a="off" class="px-2 py-1.5 text-xs text-slate-400 underline ml-auto">Đừng nhắc nữa</button></div>';
+            b.onclick = e => {
+                const a = e.target.dataset && e.target.dataset.a; if (!a) return; b.remove();
+                if (a === 'go') { saveDonate({ last: Date.now() }); if (window.openDonate) openDonate(); }
+                else if (a === 'done') markDonated();
+                else if (a === 'later') saveDonate({ last: Date.now() });
+                else if (a === 'off') saveDonate({ off: true });
+            };
+            document.body.appendChild(b);
+        }
+
         function createLive() {
             const chat = document.getElementById('chat-container'), row = document.createElement('div');
             row.className = 'flex justify-start mb-4';
@@ -1495,6 +1536,7 @@ button,a,label,select{touch-action:manipulation}
                 const r = await getReply(s, text, file, image, hooks);
                 hooks.clearTyping(); if (hooks.live) hooks.live.row.remove();
                 appendMessage(r.text, 'ai', { card: r.card, generatedFile: r.file, trace: r.trace });
+                setTimeout(maybeAskDonate, 1500);
             } catch (error) {
                 hooks.clearTyping(); if (hooks.live) hooks.live.row.remove();
                 appendMessage('⚠️ ' + error.message, 'ai', {}, false);
